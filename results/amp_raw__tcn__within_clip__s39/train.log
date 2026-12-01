@@ -1,0 +1,23 @@
+16:42:31 | run=amp_raw__tcn__within_clip__s39 | variant=amp_raw | model=tcn | task=single | input=150x270 | split=within_clip | train/val/test=2494/535/535
+16:42:31 | CSI amplitude, only timestamp-aware resampling (baseline)
+16:42:31 | parameters: 476,901 | threads: 10
+16:42:46 | epoch   1/30 |  15.4s | loss 2.2887 | val_loss 2.2153 | val_acc 0.0953 | val_macroF1 0.0545
+16:43:02 | epoch   2/30 |  15.2s | loss 2.2042 | val_loss 2.2019 | val_acc 0.1103 | val_macroF1 0.0628
+16:43:17 | epoch   3/30 |  15.5s | loss 2.2000 | val_loss 2.1979 | val_acc 0.1121 | val_macroF1 0.0259
+16:43:33 | epoch   4/30 |  15.6s | loss 2.1994 | val_loss 2.1982 | val_acc 0.1065 | val_macroF1 0.0306
+16:43:48 | epoch   5/30 |  15.5s | loss 2.1989 | val_loss 2.2007 | val_acc 0.1159 | val_macroF1 0.0379
+16:44:04 | epoch   6/30 |  16.1s | loss 2.1982 | val_loss 2.1981 | val_acc 0.1065 | val_macroF1 0.0445
+16:44:21 | epoch   7/30 |  16.5s | loss 2.1979 | val_loss 2.1986 | val_acc 0.1103 | val_macroF1 0.0281
+16:44:37 | epoch   8/30 |  15.6s | loss 2.1979 | val_loss 2.1974 | val_acc 0.1103 | val_macroF1 0.0221
+16:44:52 | epoch   9/30 |  15.5s | loss 2.1976 | val_loss 2.1974 | val_acc 0.1103 | val_macroF1 0.0221
+16:45:08 | epoch  10/30 |  15.5s | loss 2.1976 | val_loss 2.1974 | val_acc 0.1103 | val_macroF1 0.0221
+16:45:23 | epoch  11/30 |  15.4s | loss 2.1975 | val_loss 2.1974 | val_acc 0.1103 | val_macroF1 0.0221
+16:45:39 | epoch  12/30 |  15.6s | loss 2.1980 | val_loss 2.1975 | val_acc 0.1065 | val_macroF1 0.0444
+16:45:54 | epoch  13/30 |  15.4s | loss 2.1983 | val_loss 2.1971 | val_acc 0.1084 | val_macroF1 0.0281
+16:46:10 | epoch  14/30 |  15.7s | loss 2.1973 | val_loss 2.1977 | val_acc 0.1103 | val_macroF1 0.0300
+16:46:30 | epoch  15/30 |  20.0s | loss 2.1971 | val_loss 2.1981 | val_acc 0.1121 | val_macroF1 0.0359
+16:46:47 | epoch  16/30 |  17.3s | loss 2.1970 | val_loss 2.1972 | val_acc 0.1159 | val_macroF1 0.0448
+16:47:04 | epoch  17/30 |  17.3s | loss 2.1984 | val_loss 2.1975 | val_acc 0.1084 | val_macroF1 0.0451
+16:47:04 | early stopping at epoch 17 (patience=15)
+16:47:06 | benchmark: 476,901 params, 0.0715 GFLOPs/sample, latency(b1) 9.39 ms
+16:47:06 | finished in 4m33s | best epoch 2 | test acc 0.1103 | test macroF1 0.0602

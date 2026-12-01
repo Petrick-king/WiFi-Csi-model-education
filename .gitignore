@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+cache/
+WiMANS/
+results/**/*.pt
+results_cross/**/*.pt
+results_seeds/**/*.pt
+results_robustness/**/*.pt
+results_smoke/
+results_quick/
+results_dbg/
+results_test/
+results_cmp50/
+results_cmp100/
+.vscode/
+.idea/

@@ -1,0 +1,27 @@
+{
+  "parameters": 476901,
+  "model_size_mb": 1.819,
+  "batch_1": {
+    "latency_mean_ms": 8.105130000209707,
+    "latency_median_ms": 7.169500000600237,
+    "latency_p95_ms": 11.56005999946501,
+    "latency_std_ms": 1.8769217363912836
+  },
+  "throughput_1_samples_per_s": 123.37865030840055,
+  "batch_32": {
+    "latency_mean_ms": 105.34831999987848,
+    "latency_median_ms": 92.43444999992789,
+    "latency_p95_ms": 140.81651999986207,
+    "latency_std_ms": 21.74115794557591
+  },
+  "throughput_32_samples_per_s": 303.7542506613956,
+  "flops_per_sample": 71525952.0,
+  "gflops_per_sample": 0.0715,
+  "input_shape": [
+    150,
+    270
+  ],
+  "task": "single",
+  "num_classes": 9,
+  "threads": 1
+}

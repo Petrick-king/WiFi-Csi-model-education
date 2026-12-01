@@ -1,0 +1,35 @@
+15:53:13 | run=amp_wavelet__cnn1d__within_clip__s39 | variant=amp_wavelet | model=cnn1d | task=single | input=150x270 | split=within_clip | train/val/test=2494/535/535
+15:53:13 | CSI amplitude + wavelet soft-threshold denoising
+15:53:13 | parameters: 330,021 | threads: 10
+15:53:21 | epoch   1/30 |   8.4s | loss 2.2274 | val_loss 2.2076 | val_acc 0.1103 | val_macroF1 0.0588
+15:53:29 | epoch   2/30 |   8.4s | loss 2.2053 | val_loss 2.2025 | val_acc 0.1159 | val_macroF1 0.0713
+15:53:38 | epoch   3/30 |   8.4s | loss 2.1910 | val_loss 2.1939 | val_acc 0.1178 | val_macroF1 0.0931
+15:53:46 | epoch   4/30 |   8.3s | loss 2.1768 | val_loss 2.1749 | val_acc 0.1364 | val_macroF1 0.0992
+15:53:55 | epoch   5/30 |   8.5s | loss 2.1557 | val_loss 2.1651 | val_acc 0.1121 | val_macroF1 0.0834
+15:54:03 | epoch   6/30 |   8.0s | loss 2.1230 | val_loss 2.1198 | val_acc 0.1738 | val_macroF1 0.1216
+15:54:10 | epoch   7/30 |   7.5s | loss 2.0971 | val_loss 2.0913 | val_acc 0.1888 | val_macroF1 0.1545
+15:54:18 | epoch   8/30 |   7.7s | loss 2.0750 | val_loss 2.0736 | val_acc 0.1944 | val_macroF1 0.1464
+15:54:25 | epoch   9/30 |   7.7s | loss 2.0486 | val_loss 2.0570 | val_acc 0.1888 | val_macroF1 0.1591
+15:54:33 | epoch  10/30 |   7.6s | loss 2.0240 | val_loss 2.0400 | val_acc 0.2056 | val_macroF1 0.1639
+15:54:41 | epoch  11/30 |   7.6s | loss 2.0141 | val_loss 2.0247 | val_acc 0.2037 | val_macroF1 0.1680
+15:54:49 | epoch  12/30 |   8.3s | loss 1.9805 | val_loss 2.0231 | val_acc 0.2037 | val_macroF1 0.1736
+15:54:57 | epoch  13/30 |   7.7s | loss 1.9617 | val_loss 1.9853 | val_acc 0.2355 | val_macroF1 0.1976
+15:55:04 | epoch  14/30 |   7.6s | loss 1.9408 | val_loss 1.9765 | val_acc 0.2598 | val_macroF1 0.2227
+15:55:12 | epoch  15/30 |   7.5s | loss 1.9148 | val_loss 1.9853 | val_acc 0.2411 | val_macroF1 0.2226
+15:55:19 | epoch  16/30 |   7.4s | loss 1.9130 | val_loss 1.9614 | val_acc 0.2579 | val_macroF1 0.2333
+15:55:28 | epoch  17/30 |   8.4s | loss 1.8902 | val_loss 1.9508 | val_acc 0.2654 | val_macroF1 0.2360
+15:55:36 | epoch  18/30 |   8.2s | loss 1.8727 | val_loss 1.9605 | val_acc 0.2318 | val_macroF1 0.2041
+15:55:44 | epoch  19/30 |   8.2s | loss 1.8584 | val_loss 1.9425 | val_acc 0.2542 | val_macroF1 0.2271
+15:55:52 | epoch  20/30 |   8.2s | loss 1.8273 | val_loss 1.9462 | val_acc 0.2692 | val_macroF1 0.2482
+15:56:01 | epoch  21/30 |   8.4s | loss 1.8205 | val_loss 1.9564 | val_acc 0.2505 | val_macroF1 0.2338
+15:56:09 | epoch  22/30 |   8.3s | loss 1.8117 | val_loss 1.9325 | val_acc 0.2729 | val_macroF1 0.2536
+15:56:17 | epoch  23/30 |   8.4s | loss 1.7927 | val_loss 1.9310 | val_acc 0.2654 | val_macroF1 0.2395
+15:56:26 | epoch  24/30 |   8.4s | loss 1.7805 | val_loss 1.9371 | val_acc 0.2617 | val_macroF1 0.2454
+15:56:34 | epoch  25/30 |   8.3s | loss 1.7765 | val_loss 1.9326 | val_acc 0.2673 | val_macroF1 0.2486
+15:56:42 | epoch  26/30 |   8.2s | loss 1.7839 | val_loss 1.9324 | val_acc 0.2598 | val_macroF1 0.2434
+15:56:51 | epoch  27/30 |   8.2s | loss 1.7747 | val_loss 1.9295 | val_acc 0.2598 | val_macroF1 0.2454
+15:56:59 | epoch  28/30 |   8.3s | loss 1.7752 | val_loss 1.9298 | val_acc 0.2654 | val_macroF1 0.2491
+15:57:07 | epoch  29/30 |   8.3s | loss 1.7675 | val_loss 1.9279 | val_acc 0.2766 | val_macroF1 0.2588
+15:57:15 | epoch  30/30 |   8.2s | loss 1.7670 | val_loss 1.9285 | val_acc 0.2729 | val_macroF1 0.2542
+15:57:17 | benchmark: 330,021 params, 0.0309 GFLOPs/sample, latency(b1) 2.02 ms
+15:57:17 | finished in 4m03s | best epoch 29 | test acc 0.2542 | test macroF1 0.2365
