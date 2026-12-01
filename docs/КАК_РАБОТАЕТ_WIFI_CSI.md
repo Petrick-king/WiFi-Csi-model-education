@@ -1010,6 +1010,32 @@ TCN ~16–25 с, 2D-CNN ~17–40 с. Полная матрица 5×4 — око
 * `.\run_all.ps1` — кэш → 20 обучений → benchmark → отчёты → docx;
 * `.\run_all.ps1 -Quick` — одна комната, 8 эпох, быстрый демо-прогон.
 
+## 5.8. Дополнительные скрипты (ветка `rigor-1x`)
+
+Эти скрипты не входят в базовый пайплайн, лежат отдельно и только читают
+готовые артефакты `results/`. Их можно удалить/откатить, не трогая основную
+работу.
+
+| Скрипт | Что делает | Куда пишет |
+|---|---|---|
+| `10_multiseed.py` | запускает ключевые конфигурации с seed'ами 39/40/41 | `results_seeds/` |
+| `11_stats.py` | mean ± std, bootstrap CI, парные ΔF1, boxplot | `results_seeds/STATS.md` |
+| `12_robustness.py` | портит тест: потери пакетов, шум, отказ каналов | `results_robustness/` |
+| `13_transfer.py` | TTN и кривая дообучения в новой комнате | `results_transfer/` |
+| `14_published_compare.py` | таблица различий с paper-протоколом и контекст | `results/COMPARISON.md` |
+| `15_error_analysis.py` | per-class F1, путаницы, калибровка, coverage | `results/ERROR_ANALYSIS.md` |
+
+Пример:
+
+```powershell
+python scripts/10_multiseed.py --models cnn2d --seeds 39 40 41
+python scripts/11_stats.py
+python scripts/12_robustness.py --threads 4
+python scripts/13_transfer.py --fractions 0.05 0.1 0.25 0.5 1.0
+python scripts/14_published_compare.py
+python scripts/15_error_analysis.py
+```
+
 ---
 
 # Часть VI. Модули библиотеки
