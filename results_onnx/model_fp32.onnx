@@ -1,0 +1,481 @@
+
+pytorch
+2.15.0+cpu:–ƒ
+°
+input
+val_1	unsqueezenode_unsqueeze"	UnsqueezeJN
+	namespaceA: wimans_har.models.cnn2d.CNN2D/unsqueeze: aten.unsqueeze.defaultJ]
+pkg.torch.onnx.class_hierarchy;['wimans_har.models.cnn2d.CNN2D', 'aten.unsqueeze.default']Jä
+pkg.torch.onnx.fx_nodep%unsqueeze : [num_users=1] = call_function[target=torch.ops.aten.unsqueeze.default](args = (%x, 1), kwargs = {})J/
+pkg.torch.onnx.name_scopes['', 'unsqueeze']J~
+pkg.torch.onnx.stack_trace`File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 53, in forward
+    h = x.unsqueeze(1)
+–
+	unsqueeze
+features.0.0.weight
+features.0.0.weight_biasgetitemnode_Conv_113"Conv*
+kernel_shape@@†*
+group†*
+auto_pad"NOTSET†*
+	dilations@@†*
+strides@@†*
+pads@@@@†Jú
+	namespaceé: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.0: torch.nn.modules.container.Sequential/features.0.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJı
+pkg.torch.onnx.class_hierarchy“['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']J∏
+pkg.torch.onnx.fx_nodeù%_native_batch_norm_legit_no_training : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d, %p_features_0_1_weight, %p_features_0_1_bias, %b_features_0_1_running_mean, %b_features_0_1_running_var, 0.1, 1e-05), kwargs = {})Jt
+pkg.torch.onnx.name_scopesV['', 'features', 'features.0', 'features.0.1', '_native_batch_norm_legit_no_training']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\batchnorm.py", line 210, in forward
+    return F.batch_norm(
+¢
+
+getitemrelu	node_relu"ReluJ÷
+	namespace»: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.0: torch.nn.modules.container.Sequential/features.0.2: torch.nn.modules.activation.ReLU/relu: aten.relu.defaultJœ
+pkg.torch.onnx.class_hierarchy¨['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']JÑ
+pkg.torch.onnx.fx_nodej%relu : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem,), kwargs = {})JT
+pkg.torch.onnx.name_scopes6['', 'features', 'features.0', 'features.0.2', 'relu']J˜
+pkg.torch.onnx.stack_traceÿFile "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+’
+relu
+features.1.0.weight
+features.1.0.weight_bias	getitem_3node_Conv_115"Conv*
+kernel_shape@@†*
+group†*
+auto_pad"NOTSET†*
+	dilations@@†*
+strides@@†*
+pads@@@@†Jû
+	namespaceê: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.1: torch.nn.modules.container.Sequential/features.1.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_1: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJı
+pkg.torch.onnx.class_hierarchy“['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jº
+pkg.torch.onnx.fx_node°%_native_batch_norm_legit_no_training_1 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_1, %p_features_1_1_weight, %p_features_1_1_bias, %b_features_1_1_running_mean, %b_features_1_1_running_var, 0.1, 1e-05), kwargs = {})Jv
+pkg.torch.onnx.name_scopesX['', 'features', 'features.1', 'features.1.1', '_native_batch_norm_legit_no_training_1']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\batchnorm.py", line 210, in forward
+    return F.batch_norm(
+∞
+
+	getitem_3relu_1node_relu_1"ReluJÿ
+	namespace : wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.1: torch.nn.modules.container.Sequential/features.1.2: torch.nn.modules.activation.ReLU/relu_1: aten.relu.defaultJœ
+pkg.torch.onnx.class_hierarchy¨['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
+pkg.torch.onnx.fx_noden%relu_1 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_3,), kwargs = {})JV
+pkg.torch.onnx.name_scopes8['', 'features', 'features.1', 'features.1.2', 'relu_1']J˜
+pkg.torch.onnx.stack_traceÿFile "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+◊
+relu_1
+features.2.0.weight
+features.2.0.weight_bias	getitem_6node_Conv_117"Conv*
+kernel_shape@@†*
+group†*
+auto_pad"NOTSET†*
+	dilations@@†*
+strides@@†*
+pads@@@@†Jû
+	namespaceê: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.2: torch.nn.modules.container.Sequential/features.2.1: torch.nn.modules.batchnorm.BatchNorm2d/_native_batch_norm_legit_no_training_2: aten._native_batch_norm_legit_no_training.defaultJV
+!pkg.onnxscript.rewriter.rule_name1FuseBatchNormIntoConv, RemoveOptionalBiasFromConvJı
+pkg.torch.onnx.class_hierarchy“['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.batchnorm.BatchNorm2d', 'aten._native_batch_norm_legit_no_training.default']Jº
+pkg.torch.onnx.fx_node°%_native_batch_norm_legit_no_training_2 : [num_users=1] = call_function[target=torch.ops.aten._native_batch_norm_legit_no_training.default](args = (%conv2d_2, %p_features_2_1_weight, %p_features_2_1_bias, %b_features_2_1_running_mean, %b_features_2_1_running_var, 0.1, 1e-05), kwargs = {})Jv
+pkg.torch.onnx.name_scopesX['', 'features', 'features.2', 'features.2.1', '_native_batch_norm_legit_no_training_2']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\batchnorm.py", line 210, in forward
+    return F.batch_norm(
+∞
+
+	getitem_6relu_2node_relu_2"ReluJÿ
+	namespace : wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.2: torch.nn.modules.container.Sequential/features.2.2: torch.nn.modules.activation.ReLU/relu_2: aten.relu.defaultJœ
+pkg.torch.onnx.class_hierarchy¨['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']Jà
+pkg.torch.onnx.fx_noden%relu_2 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%getitem_6,), kwargs = {})JV
+pkg.torch.onnx.name_scopes8['', 'features', 'features.2', 'features.2.2', 'relu_2']J˜
+pkg.torch.onnx.stack_traceÿFile "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+˙
+relu_2val_72node_Transpose_72"	Transpose*
+perm@@@ @†J≠
+	namespaceü: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.3: torch.nn.modules.pooling.AdaptiveAvgPool2d/index: aten.index.TensorJ∞
+pkg.torch.onnx.class_hierarchyç['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.pooling.AdaptiveAvgPool2d', 'aten.index.Tensor']J©
+pkg.torch.onnx.fx_nodeé%index : [num_users=1] = call_function[target=torch.ops.aten.index.Tensor](args = (%relu_2, [None, None, %unsqueeze_4, %add_16]), kwargs = {})JE
+pkg.torch.onnx.name_scopes'['', 'features', 'features.3', 'index']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\pooling.py", line 1514, in forward
+    return F.adaptive_avg_pool2d(input, self.output_size)
+Ä	
+val_72
+val_79val_80node_GatherND_80"GatherND*
+
+batch_dims †J≠
+	namespaceü: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.3: torch.nn.modules.pooling.AdaptiveAvgPool2d/index: aten.index.TensorJ∞
+pkg.torch.onnx.class_hierarchyç['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.pooling.AdaptiveAvgPool2d', 'aten.index.Tensor']J©
+pkg.torch.onnx.fx_nodeé%index : [num_users=1] = call_function[target=torch.ops.aten.index.Tensor](args = (%relu_2, [None, None, %unsqueeze_4, %add_16]), kwargs = {})JE
+pkg.torch.onnx.name_scopes'['', 'features', 'features.3', 'index']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\pooling.py", line 1514, in forward
+    return F.adaptive_avg_pool2d(input, self.output_size)
+ˆ
+val_80index
+node_index"	Transpose*
+perm@@@ @@@†J≠
+	namespaceü: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.3: torch.nn.modules.pooling.AdaptiveAvgPool2d/index: aten.index.TensorJ∞
+pkg.torch.onnx.class_hierarchyç['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.pooling.AdaptiveAvgPool2d', 'aten.index.Tensor']J©
+pkg.torch.onnx.fx_nodeé%index : [num_users=1] = call_function[target=torch.ops.aten.index.Tensor](args = (%relu_2, [None, None, %unsqueeze_4, %add_16]), kwargs = {})JE
+pkg.torch.onnx.name_scopes'['', 'features', 'features.3', 'index']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\pooling.py", line 1514, in forward
+    return F.adaptive_avg_pool2d(input, self.output_size)
+Á
+index
+val_83mean	node_mean"
+ReduceMean*
+keepdims †*
+noop_with_empty_axes †J®
+	namespaceö: wimans_har.models.cnn2d.CNN2D/features: torch.nn.modules.container.Sequential/features.3: torch.nn.modules.pooling.AdaptiveAvgPool2d/mean: aten.mean.dimJ¨
+pkg.torch.onnx.class_hierarchyâ['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.pooling.AdaptiveAvgPool2d', 'aten.mean.dim']Já
+pkg.torch.onnx.fx_nodem%mean : [num_users=1] = call_function[target=torch.ops.aten.mean.dim](args = (%index, [-3, -1]), kwargs = {})JD
+pkg.torch.onnx.name_scopes&['', 'features', 'features.3', 'mean']J‡
+pkg.torch.onnx.stack_trace¡File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 54, in forward
+    h = self.features(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\pooling.py", line 1514, in forward
+    return F.adaptive_avg_pool2d(input, self.output_size)
+˚
+mean
+val_88viewnode_Reshape_120"Reshape*
+	allowzero†Jö
+	namespaceå: wimans_har.models.cnn2d.CNN2D/head: torch.nn.modules.container.Sequential/head.0: torch.nn.modules.flatten.Flatten/view: aten.view.defaultJ<
+!pkg.onnxscript.rewriter.rule_nameMaterializeReshapeShapeJ¶
+pkg.torch.onnx.class_hierarchyÉ['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.flatten.Flatten', 'aten.view.default']Jò
+pkg.torch.onnx.fx_node~%view : [num_users=1] = call_function[target=torch.ops.aten.view.default](args = (%mean, [%sym_size_int_1, 256]), kwargs = {})J<
+pkg.torch.onnx.name_scopes['', 'head', 'head.0', 'view']J⁄
+pkg.torch.onnx.stack_traceªFile "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 55, in forward
+    return self.head(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\flatten.py", line 55, in forward
+    return input.flatten(self.start_dim, self.end_dim)
+á	
+view
+head.2.weight
+head.2.biaslinearnode_linear"Gemm*
+transA †*
+transB†*
+alpha  Ä?†*
+beta  Ä?†Jú
+	namespaceé: wimans_har.models.cnn2d.CNN2D/head: torch.nn.modules.container.Sequential/head.2: torch.nn.modules.linear.Linear/linear: aten.linear.defaultJ¶
+pkg.torch.onnx.class_hierarchyÉ['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.linear.Linear', 'aten.linear.default']Jß
+pkg.torch.onnx.fx_nodeå%linear : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%view, %p_head_2_weight, %p_head_2_bias), kwargs = {})J>
+pkg.torch.onnx.name_scopes ['', 'head', 'head.2', 'linear']J÷
+pkg.torch.onnx.stack_trace∑File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 55, in forward
+    return self.head(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+å
+linearrelu_3node_relu_3"ReluJú
+	namespaceé: wimans_har.models.cnn2d.CNN2D/head: torch.nn.modules.container.Sequential/head.3: torch.nn.modules.activation.ReLU/relu_3: aten.relu.defaultJ¶
+pkg.torch.onnx.class_hierarchyÉ['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.activation.ReLU', 'aten.relu.default']JÖ
+pkg.torch.onnx.fx_nodek%relu_3 : [num_users=1] = call_function[target=torch.ops.aten.relu.default](args = (%linear,), kwargs = {})J>
+pkg.torch.onnx.name_scopes ['', 'head', 'head.3', 'relu_3']J÷
+pkg.torch.onnx.stack_trace∑File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 55, in forward
+    return self.head(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\activation.py", line 143, in forward
+    return F.relu(input, inplace=self.inplace)
+ì	
+relu_3
+head.5.weight
+head.5.biaslogitsnode_linear_1"Gemm*
+transA †*
+transB†*
+alpha  Ä?†*
+beta  Ä?†Jû
+	namespaceê: wimans_har.models.cnn2d.CNN2D/head: torch.nn.modules.container.Sequential/head.5: torch.nn.modules.linear.Linear/linear_1: aten.linear.defaultJ¶
+pkg.torch.onnx.class_hierarchyÉ['wimans_har.models.cnn2d.CNN2D', 'torch.nn.modules.container.Sequential', 'torch.nn.modules.linear.Linear', 'aten.linear.default']J´
+pkg.torch.onnx.fx_nodeê%linear_1 : [num_users=1] = call_function[target=torch.ops.aten.linear.default](args = (%relu_3, %p_head_5_weight, %p_head_5_bias), kwargs = {})J@
+pkg.torch.onnx.name_scopes"['', 'head', 'head.5', 'linear_1']J÷
+pkg.torch.onnx.stack_trace∑File "D:\WiFi csi WIMANS\wimans_har\models\cnn2d.py", line 55, in forward
+    return self.head(h)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\container.py", line 259, in forward
+    input = module(input)
+  File "C:\Users\butko\AppData\Local\Programs\Python\Python314\Lib\site-packages\torch\nn\modules\linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+main_graph*`Bfeatures.0.0.weightj 
+locationmodel_fp32.onnx.dataj
+offset0j
+length1600p*UÄBhead.2.biasj 
+locationmodel_fp32.onnx.dataj
+offset1600j
+length512p*7	Bhead.5.biasJ$ûã™=:¡cº¯ÇZ=∫R1=¢_ºw®Rº–=+—g=—”äº*d Bfeatures.1.0.weightj 
+locationmodel_fp32.onnx.dataj
+offset2112j
+length51200p*e@ Bfeatures.2.0.weightj 
+locationmodel_fp32.onnx.dataj
+offset53312j
+length73728p*_ÄÄBhead.2.weightj 
+locationmodel_fp32.onnx.dataj
+offset127040j
+length131072p*\	ÄBhead.5.weightj 
+locationmodel_fp32.onnx.dataj
+offset258112j
+length4608p*[
+Bval_79j 
+locationmodel_fp32.onnx.dataj
+offset262720j
+length10880p*Bval_83J˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇ*`Bfeatures.0.0.weight_biasJ@ú@	ΩÛãD<YVxΩ¸∫>c£æ≥ËªÜ˚Å<‘=◊$ﬁ=ú8'>¢Q)ΩÙ`:ºßÌΩ¿¯Û∫ÿw˛=Ôkª<*° Bfeatures.1.0.weight_biasJÄ>çÙ<[´õ?‚`?'s&?Éáf?V >Xù®?MÊ?xbS?gbu?L™U>ñ@?&`n?îÎ=?`fÀ?çÅä?∞‚›?ì≠{?x¢åΩâ˙æß´??ù+?∞z[?ûîæNºUø·‘W?Ñ ë?∆hΩä¯y?“œ?¶¬ã?Ë(£?*°@Bfeatures.2.0.weight_biasJÄ»hÑ?0H∂>6‰≥æÔ+"?¶?ù…B?µ ë?ùÁÛ>êø Û4?äÇ?r÷ë?yh??.&£?»’™?œF?œ=¥?‚S¶?·¯øP
+ø/Ù¿øÂ'÷ø‹tøiêøî¨¨>=ö>s∫y>ßµføíeéøf‹>∂aWæÃb√øó°ΩøŒ^hø«Üø‹m?™∞ æ«Zuø:Ç?G|?¿Ä?gUÁøA‘vøyLá>NÂ≠?8V·?´Ôc?”5?-À?hí‹?|[>ì€@øâÏ¿?œ†MæÄÖ?	¡?›∞?S÷?9_røÍÀ>c⁄?àü™?))ø?˛+æ*Bval_1J       *Bval_88Jˇˇˇˇˇˇˇˇ       Z»
+input
+
+batch
+ñ
+é"=
+/pkg.torch.export.graph_signature.InputSpec.kind
+USER_INPUT"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"&
+!pkg.torch.onnx.original_node_namexbç
+logits
+
+batch
+	"?
+0pkg.torch.export.graph_signature.OutputSpec.kindUSER_OUTPUT"-
+!pkg.torch.onnx.original_node_namelinear_1j-
+features.0.0.weight
+
+
+
+
+jÀ
+head.2.bias
+	
+Ä"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"2
+!pkg.torch.onnx.original_node_namep_head_2_biasj 
+head.5.bias
+
+
+	"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"2
+!pkg.torch.onnx.original_node_namep_head_5_biasj-
+features.1.0.weight
+
+ 
+
+
+j-
+features.2.0.weight
+
+@
+ 
+
+j‘
+head.2.weight
+
+
+Ä
+Ä"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"4
+!pkg.torch.onnx.original_node_namep_head_2_weightj”
+head.5.weight
+	
+	
+Ä"<
+/pkg.torch.export.graph_signature.InputSpec.kind	PARAMETER"=
+5pkg.torch.export.graph_signature.InputSpec.persistentNone"4
+!pkg.torch.onnx.original_node_namep_head_5_weightjÇ
+val_79
+
+
+
+
+
+
+"€
+$pkg.onnxscript.optimizer.folded_from≤['add_15', 'add_16', 'arange', 'arange_1', 'arange_2', 'arange_3', 'div', 'div_1', 'mul_15', 'mul_16', 'unsqueeze_1', 'unsqueeze_2', 'unsqueeze_3', 'unsqueeze_4', 'val_38', 'val_39', 'val_40', 'val_41', 'val_42', 'val_43', 'val_44', 'val_45', 'val_46', 'val_47', 'val_48', 'val_49', 'val_50', 'val_51', 'val_52', 'val_53', 'val_54', 'val_55', 'val_56', 'val_57', 'val_58', 'val_59', 'val_60', 'val_61', 'val_62', 'val_63', 'val_64', 'val_65', 'val_66', 'val_67', 'val_68', 'val_69', 'val_70', 'val_71', 'val_73', 'val_74', 'val_75', 'val_76', 'val_77', 'val_78']jR
+val_83
+
+
+"<
+$pkg.onnxscript.optimizer.folded_from['val_81', 'val_82']j&
+features.0.0.weight_bias
+
+
+j&
+features.1.0.weight_bias
+
+
+ j&
+features.2.0.weight_bias
+
+
+@j
+val_1
+
+
+j
+val_88
+
+
+j*
+	unsqueeze
+
+batch
+
+ñ
+éj'
+getitem
+
+batch
+
+K
+áj$
+relu
+
+batch
+
+K
+áj(
+	getitem_3
+
+batch
+ 
+&
+Dj%
+relu_1
+
+batch
+ 
+&
+Dj(
+	getitem_6
+
+batch
+@
+
+"j%
+relu_2
+
+batch
+@
+
+"j%
+val_72
+
+
+"
+batch
+@j-
+val_80#
+!
+
+
+
+
+
+batch
+@j,
+index#
+!
+batch
+@
+
+
+
+
+j#
+mean
+
+batch
+@
+
+j
+view
+
+batch
+Äj
+linear
+
+batch
+Äj
+relu_3
+
+batch
+ÄÇÉ
+0pkg.torch.export.ExportedProgram.graph_signatureŒ
+# inputs
+p_features_0_0_weight: PARAMETER target='features.0.0.weight'
+p_features_0_1_weight: PARAMETER target='features.0.1.weight'
+p_features_0_1_bias: PARAMETER target='features.0.1.bias'
+p_features_1_0_weight: PARAMETER target='features.1.0.weight'
+p_features_1_1_weight: PARAMETER target='features.1.1.weight'
+p_features_1_1_bias: PARAMETER target='features.1.1.bias'
+p_features_2_0_weight: PARAMETER target='features.2.0.weight'
+p_features_2_1_weight: PARAMETER target='features.2.1.weight'
+p_features_2_1_bias: PARAMETER target='features.2.1.bias'
+p_head_2_weight: PARAMETER target='head.2.weight'
+p_head_2_bias: PARAMETER target='head.2.bias'
+p_head_5_weight: PARAMETER target='head.5.weight'
+p_head_5_bias: PARAMETER target='head.5.bias'
+b_features_0_1_running_mean: BUFFER target='features.0.1.running_mean' persistent=True
+b_features_0_1_running_var: BUFFER target='features.0.1.running_var' persistent=True
+b_features_0_1_num_batches_tracked: BUFFER target='features.0.1.num_batches_tracked' persistent=True
+b_features_1_1_running_mean: BUFFER target='features.1.1.running_mean' persistent=True
+b_features_1_1_running_var: BUFFER target='features.1.1.running_var' persistent=True
+b_features_1_1_num_batches_tracked: BUFFER target='features.1.1.num_batches_tracked' persistent=True
+b_features_2_1_running_mean: BUFFER target='features.2.1.running_mean' persistent=True
+b_features_2_1_running_var: BUFFER target='features.2.1.running_var' persistent=True
+b_features_2_1_num_batches_tracked: BUFFER target='features.2.1.num_batches_tracked' persistent=True
+x: USER_INPUT
+
+# outputs
+linear_1: USER_OUTPUT
+ÇJ
+2pkg.torch.export.ExportedProgram.range_constraints{s77: VR[0, int_oo]}B
+ 

@@ -1,0 +1,91 @@
+{
+  "run": "amp_butter__cnn_lstm__within_clip__s39",
+  "model": "cnn_lstm",
+  "variant": "amp_butter",
+  "task": "multi",
+  "seed": 39,
+  "width": 1.0,
+  "split": {
+    "mode": "within_clip",
+    "test_env": "classroom",
+    "test_band": "5",
+    "sizes": {
+      "train": 7484,
+      "val": 1604,
+      "test": 1604
+    }
+  },
+  "data": {
+    "cache": "D:\\WiFi csi WIMANS\\cache\\multi",
+    "channels": 270,
+    "seq_len": 150,
+    "fs": 50.0,
+    "n_samples": 10692,
+    "variant_description": "CSI amplitude + zero-phase Butterworth band-pass"
+  },
+  "hyperparameters": {
+    "epochs": 25,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "label_smoothing": 0.05,
+    "patience": 10,
+    "augment": true,
+    "per_sample_norm": false,
+    "grad_clip": 1.0,
+    "threads": 10
+  },
+  "training": {
+    "epochs_run": 25,
+    "best_epoch": 19,
+    "best_val_score": 0.5783362494035311,
+    "seconds": 655.5
+  },
+  "test": {
+    "subset_accuracy": 0.21758104738154613,
+    "micro_f1": 0.5805326569435637,
+    "macro_f1": 0.575987239588944,
+    "precision_macro": 0.6065474199436934,
+    "recall_macro": 0.5539837258395456,
+    "hamming_loss": 0.18329177057356608,
+    "per_class_f1": {
+      "jump": 0.6590330788804071,
+      "lie_down": 0.5875370919881305,
+      "nothing": 0.4891846921797005,
+      "pick_up": 0.49614791987673346,
+      "rotation": 0.6472148541114059,
+      "sit_down": 0.5365853658536586,
+      "stand_up": 0.5304347826086957,
+      "walk": 0.7189189189189189,
+      "wave": 0.5188284518828452
+    },
+    "classification_report": "              precision    recall  f1-score   support\n\n        jump     0.6348    0.6852    0.6590       378\n    lie_down     0.6326    0.5485    0.5875       361\n     nothing     0.5742    0.4261    0.4892       345\n     pick_up     0.6030    0.4215    0.4961       382\n    rotation     0.6305    0.6649    0.6472       367\n    sit_down     0.5937    0.4895    0.5366       382\n    stand_up     0.5479    0.5140    0.5304       356\n        walk     0.7000    0.7389    0.7189       360\n        wave     0.5423    0.4973    0.5188       374\n\n   micro avg     0.6097    0.5540    0.5805      3305\n   macro avg     0.6065    0.5540    0.5760      3305\nweighted avg     0.6066    0.5540    0.5760      3305\n samples avg     0.5537    0.5642    0.5307      3305\n",
+    "loss": 0.3943723188968668
+  },
+  "bench": {
+    "parameters": 528165,
+    "model_size_mb": 2.015,
+    "batch_1": {
+      "latency_mean_ms": 3.4462366661803876,
+      "latency_median_ms": 3.4297000001970446,
+      "latency_p95_ms": 4.00200000131008,
+      "latency_std_ms": 0.33994706433415517
+    },
+    "throughput_1_samples_per_s": 290.17159785150307,
+    "batch_32": {
+      "latency_mean_ms": 14.775279999836735,
+      "latency_median_ms": 14.344549999805167,
+      "latency_p95_ms": 17.174675001842843,
+      "latency_std_ms": 1.3489646708182998
+    },
+    "throughput_32_samples_per_s": 2165.7795994629946,
+    "flops_per_sample": 30916096.0,
+    "gflops_per_sample": 0.0309,
+    "input_shape": [
+      150,
+      270
+    ],
+    "task": "multi",
+    "num_classes": 9
+  }
+}
