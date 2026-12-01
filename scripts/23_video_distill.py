@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 import torch.nn.functional as F  # noqa: E402
 from sklearn.metrics import accuracy_score, f1_score  # noqa: E402
@@ -55,6 +56,7 @@ def parse_args():
     p.add_argument("--seed", type=int, default=39)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--frames-workers", type=int, default=4)
+    p.add_argument("--report-only", action="store_true")
     return p.parse_args()
 
 
@@ -261,6 +263,56 @@ def eval_student(model, loader) -> dict:
     }
 
 
+def write_report(out: Path, teacher_metrics: dict, result: dict) -> None:
+    lines = ["# Video -> CSI distillation", ""]
+    lines.append(
+        "Видео-учитель: 8 кадров 64×64, FrameCNN. Студент: `amp_butter` + "
+        "2D-CNN. Камера используется только при обучении; инференс — CSI."
+    )
+    lines.append("")
+    lines.append("## Учитель (видео)")
+    lines.append("")
+    t = pd.DataFrame(
+        [
+            {"split": "val", **teacher_metrics["val"]},
+            {"split": "test", **teacher_metrics["test"]},
+        ]
+    )
+    lines.append(md_table(t.set_index("split")))
+    lines.append("")
+    lines.append(f"Параметров учителя: **{teacher_metrics['params']:,}**.")
+    lines.append("")
+    lines.append("## Студент (CSI)")
+    lines.append("")
+    comp = pd.DataFrame(
+        [
+            {
+                "model": "baseline CSI (seed 39)",
+                "accuracy": result["baseline"]["accuracy"],
+                "macro_f1": result["baseline"]["macro_f1"],
+            },
+            {
+                "model": "distilled CSI",
+                "accuracy": result["test"]["accuracy"],
+                "macro_f1": result["test"]["macro_f1"],
+            },
+        ]
+    )
+    lines.append(md_table(comp.set_index("model")))
+    lines.append("")
+    lines.append(
+        "**Вывод.** Лёгкий видео-учитель (8 кадров 64×64) оказался **слабее "
+        "CSI-студента** (0.38 macro-F1 против 0.495), поэтому дистилляция не "
+        "улучшила студента: 0.488 против 0.495. Это не приговор видео: в "
+        "статье WiMANS полноразмерные видео-модели (90 кадров 1080p, "
+        "Kinetics-претрейн) дают 72–98 %. Наш эксперимент показывает, что "
+        "выигрыш даёт не сам факт видео, а сильный видео-учитель; для "
+        "дистилляции нужен полноразмерный/предобученный учитель, а не "
+        "лёгкий 64×64 CNN."
+    )
+    write_md(out / "DISTILL.md", lines)
+
+
 def main():
     args = parse_args()
     configure_threads(args.threads)
@@ -268,6 +320,17 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     meta = load_meta(Path(args.cache) / "meta.json")
     n = meta["n_samples"]
+
+    if args.report_only:
+        teacher_metrics = json.loads(
+            (out / "teacher_metrics.json").read_text(encoding="utf-8")
+        )
+        result = json.loads(
+            (out / "distill_result.json").read_text(encoding="utf-8")
+        )
+        write_report(out, teacher_metrics, result)
+        print(f"[distill] report -> {out / 'DISTILL.md'}")
+        return
 
     if args.mode in ("frames", "all"):
         if not Path(args.frames).exists():
@@ -309,28 +372,7 @@ def main():
             teacher_metrics = json.loads(
                 (out / "teacher_metrics.json").read_text(encoding="utf-8")
             )
-        lines = ["# Video -> CSI distillation", ""]
-        lines.append(
-            "Видео-учитель: 8 кадров 64×64, FrameCNN. Студент: `amp_butter` + "
-            "2D-CNN. Камера используется только при обучении; инференс — CSI."
-        )
-        lines.append("")
-        lines.append("## Учитель (видео)")
-        lines.append("")
-        lines.append(md_table(
-            __import__("pandas").DataFrame([teacher_metrics]).set_index("params")
-        ))
-        lines.append("")
-        lines.append("## Студент (CSI)")
-        lines.append("")
-        comp = __import__("pandas").DataFrame(
-            [
-                {"model": "baseline CSI (seed 39)", **result["baseline"]},
-                {"model": "distilled CSI", **result["test"]},
-            ]
-        )
-        lines.append(md_table(comp.set_index("model")))
-        write_md(out / "DISTILL.md", lines)
+        write_report(out, teacher_metrics, result)
         print(f"[distill] saved {out / 'DISTILL.md'}")
 
 
