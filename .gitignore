@@ -12,6 +12,8 @@ WiMANS/
 results/**/*.pt
 results_cross/**/*.pt
 results_seeds/**/*.pt
+results_seeds/*/
+results_protocol/*/
 results_robustness/**/*.pt
 results_smoke/
 results_quick/
