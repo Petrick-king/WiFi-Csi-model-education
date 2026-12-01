@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+*.docx
 cache/
 WiMANS/
 results/**/*.pt

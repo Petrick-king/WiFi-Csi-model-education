@@ -35,6 +35,9 @@
 | `docs/НАУЧНАЯ_НОВИЗНА.md` | выбранный вариант научной новизны, гипотезы, проверка |
 | `results/ВЫВОДЫ.md` | полученные числа, интерпретация, ограничения |
 | `docs/ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md` | что писать в курсовой по каждому графику, ответы на вопросы |
+| `docs/ОГРАНИЧЕНИЯ_И_УГРОЗЫ.md` | construct/internal/external validity, честные границы выводов |
+| `results/COMPARISON.md` | сопоставление с опубликованным бенчмарком и протоколами |
+| `results/ERROR_ANALYSIS.md` | per-class F1, путаницы, калибровка, coverage |
 | `ДЛЯ ЧЕГО ЭТО ВСЁ.md` | 16 прикладных сценариев и конкретный продукт |
 
 ---
@@ -310,7 +313,34 @@ WiFi csi WIMANS/
 
 ---
 
-## 11. Что можно расширить
+## 11. Дополнительные эксперименты (ветка `rigor-1x`)
+
+Скрипты ниже не входят в базовый пайплайн и не меняют его поведение; они
+читают уже готовые артефакты `results/`.
+
+| Скрипт | Что делает | Результат |
+|---|---|---|
+| `10_multiseed.py` | 3 seed'а для ключевых конфигураций | `results_seeds/` |
+| `11_stats.py` | mean ± std, bootstrap CI, парные ΔF1 | `results_seeds/STATS.md` |
+| `12_robustness.py` | потери пакетов, шум, отказ каналов | `results_robustness/ROBUSTNESS.md` |
+| `13_transfer.py` | TTN + кривая дообучения в новой комнате | `results_transfer/TRANSFER.md` |
+| `14_published_compare.py` | таблица различий с paper-протоколом | `results/COMPARISON.md` |
+| `15_error_analysis.py` | ошибки, калибровка, coverage | `results/ERROR_ANALYSIS.md` |
+
+Пример полного прогона:
+
+```powershell
+python scripts/10_multiseed.py --variants amp_butter amp_phase amp_wavelet phase_only --models cnn2d --seeds 39 40 41
+python scripts/11_stats.py
+python scripts/12_robustness.py
+python scripts/13_transfer.py
+python scripts/14_published_compare.py
+python scripts/15_error_analysis.py
+```
+
+---
+
+## 12. Что можно расширить
 
 1. **Мультипользовательский режим** (`--task multi`): multi-label на 9
    активностей, до 5 человек одновременно; в коде уже поддержан

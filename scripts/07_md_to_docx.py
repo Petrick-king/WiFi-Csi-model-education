@@ -142,7 +142,10 @@ def main():
             str(ROOT / "docs" / "НАУЧНАЯ_НОВИЗНА.md"),
             str(ROOT / "docs" / "КАК_РАБОТАЕТ_WIFI_CSI.md"),
             str(ROOT / "docs" / "ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md"),
+            str(ROOT / "docs" / "ОГРАНИЧЕНИЯ_И_УГРОЗЫ.md"),
             str(ROOT / "results" / "ВЫВОДЫ.md"),
+            str(ROOT / "results" / "COMPARISON.md"),
+            str(ROOT / "results" / "ERROR_ANALYSIS.md"),
         ],
     )
     args = parser.parse_args()
