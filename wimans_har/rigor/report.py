@@ -14,10 +14,10 @@ def md_table(df: pd.DataFrame, digits: int = 4) -> str:
             df[c] = df[c].map(lambda v: "" if pd.isna(v) else f"{v:.{digits}f}")
         else:
             df[c] = df[c].astype(str)
-    header = "| " + " | ".join([str(df.index.name or "")] + list(df.columns)) + " |"
+    header = "| " + " | ".join([str(df.index.name or "")] + [str(c) for c in df.columns]) + " |"
     sep = "| " + " | ".join(["---"] * (len(df.columns) + 1)) + " |"
     body = [
-        "| " + " | ".join([str(i)] + list(r)) + " |"
+        "| " + " | ".join([str(i)] + [str(v) for v in r]) + " |"
         for i, r in zip(df.index, df.values)
     ]
     return "\n".join([header, sep] + body)

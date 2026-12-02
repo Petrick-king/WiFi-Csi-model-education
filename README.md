@@ -36,6 +36,14 @@
 | `results/COMPARISON.md` | сопоставление с опубликованным бенчмарком и протоколами |
 | `results/ERROR_ANALYSIS.md` | per-class F1, путаницы, калибровка, coverage |
 | `results_robustness/ROBUSTNESS.md` | устойчивость к потерям пакетов, шуму и отказам каналов |
+| `docs/ПЛАН_1X_ОТЧЁТ.md` | много seed'ов, робастность, transfer, сравнение с paper |
+| `docs/ПЛАН_2X_ОТЧЁТ.md` | multi-user, open-set, ONNX/INT8, дистилляция, streaming |
+| `results_seeds/STATS.md` | mean ± std и парные ΔF1 |
+| `results_multi/MULTIUSER.md` | метрики по числу людей |
+| `results_openset/OPENSET.md` | AUROC/TPR для неизвестного действия |
+| `results_onnx/ONNX.md` | ONNX FP32/INT8, latency, размер |
+| `results_video/DISTILL.md` | видео-учитель → CSI-студент |
+| `results_streaming/STREAMING.md` | скользящее окно |
 
 Личные учебные материалы (`ДЛЯ ЧЕГО ЭТО ВСЁ.md`, `docs/КАК_РАБОТАЕТ_WIFI_CSI.md`,
 `docs/НАУЧНАЯ_НОВИЗНА.md`, `docs/ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md`,
@@ -339,10 +347,12 @@ WiFi csi WIMANS/
 
 ---
 
-## 11. Дополнительные эксперименты (ветка `rigor-1x`)
+## 11. Дополнительные эксперименты (ветки `rigor-1x` / `rigor-2x`)
 
 Скрипты ниже не входят в базовый пайплайн и не меняют его поведение; они
 читают уже готовые артефакты `results/`.
+
+### 11.1. Ветка `rigor-1x`: строгость и устойчивость
 
 | Скрипт | Что делает | Результат |
 |---|---|---|
@@ -364,27 +374,45 @@ python scripts/14_published_compare.py
 python scripts/15_error_analysis.py
 ```
 
+### 11.2. Ветка `rigor-2x`: прикладные направления
+
+| Скрипт | Что делает | Результат |
+|---|---|---|
+| `20_multiuser.py` | метрики по числу людей (1–5) | `results_multi/MULTIUSER.md` |
+| `21_openset.py` | неизвестное действие: AUROC, TPR@FPR5 | `results_openset/OPENSET.md` |
+| `22_onnx_export.py` | ONNX FP32 + INT8, latency/размер | `results_onnx/ONNX.md` |
+| `23_video_distill.py` | видео-учитель → CSI-студент | `results_video/DISTILL.md` |
+| `24_streaming_demo.py` | скользящее окно по потоку | `results_streaming/STREAMING.md` |
+
+Ключевые результаты 2.x:
+
+* multi-user: CNN+LSTM micro-F1 **0.576** против 0.450 у 2D-CNN;
+* open-set: confidence-based rejection **не работает** (AUROC ≈ 0.5–0.6);
+* ONNX INT8: сжатие ~3× (0.10 МБ), но на CPU медленнее и −3 п.п. F1;
+* video→CSI: лёгкий видео-учитель (0.38) слабее CSI (0.495), прироста нет;
+* streaming: 0.583 на «устойчивых» окнах, 0.358 с учётом стыков клипов.
+
 ---
 
 ## 12. Что можно расширить
 
-1. **Мультипользовательский режим** (`--task multi`): multi-label на 9
-   активностей, до 5 человек одновременно; в коде уже поддержан
-   (`BCEWithLogitsLoss`, micro/macro-F1), но модель ещё не обучена.
-2. **6–8 seed'ов** для корректных p-value (сейчас 3 seed'а дают разброс, но
+1. **6–8 seed'ов** для корректных p-value (сейчас 3 seed'а дают разброс, но
    недостаточны для Уилкоксона).
-3. **Квантизация / ONNX / INT8** и замер latency на реальном MCU.
-4. **Дистилляция video → CSI**: видео-учитель, CSI-ученик; камера только при
-   обучении.
-5. **Другое железо** (ESP32/Atheros) и пилот в реальных квартирах.
+2. **Сильный видео-учитель** (R3D-18/Swin на 1080p) для дистилляции; текущий
+   64×64 CNN слишком слаб.
+3. **Unknown-класс / distance-based OOD** вместо confidence-based rejection.
+4. **Другое железо** (ESP32/Atheros) и пилот в реальных квартирах.
+5. **INT8 на целевом MCU/NPU** — на CPU QDQ не даёт ускорения.
 
 ---
 
 ## 13. Репозиторий и откат
 
 * `main` — базовый пайплайн и матрица 5×4;
-* `rigor-1x` — дополнительные эксперименты (seed'ы, robustness, transfer,
-  error analysis).
+* `rigor-1x` — строгость и устойчивость (seed'ы, robustness, transfer,
+  error analysis);
+* `rigor-2x` — прикладные направления (multi-user, open-set, ONNX, video,
+  streaming).
 
 Личные учебные материалы и сгенерированные `.docx` в репозиторий не входят
 (см. `.gitignore`); они остаются локально.
