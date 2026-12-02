@@ -34,6 +34,6 @@
 
 ## Сравнение с mixed-band baseline
 
-Mixed baseline (`amp_butter` + 2D-CNN, 3 seed'а): **0.4615 ± 0.0321**; band-aware single: **0.5275**; band-aware + TTA + ensemble: **0.5439**.
+Mixed baseline (`amp_butter` + 2D-CNN, 5 seed'ов): **0.4630 ± 0.0231**; band-aware single: **0.5275**; band-aware + TTA + ensemble: **0.5439**.
 
 **5 GHz deployment mode:** одна 5-ГГц модель даёт **0.7533** (seed mean), ансамбль — **0.7742**. Это режим для современных роутеров, где 5 ГГц доступен; 2.4 ГГц остаётся узким местом (~0.28) из-за потерь пакетов и помех.

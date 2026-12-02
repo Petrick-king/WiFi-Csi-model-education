@@ -207,7 +207,7 @@ def main():
     lines.append("## Сравнение с mixed-band baseline")
     lines.append("")
     lines.append(
-        "Mixed baseline (`amp_butter` + 2D-CNN, 3 seed'а): **0.4615 ± 0.0321**; "
+        "Mixed baseline (`amp_butter` + 2D-CNN, 5 seed'ов): **0.4630 ± 0.0231**; "
         "band-aware single: **{:.4f}**; band-aware + TTA + ensemble: "
         "**{:.4f}**.".format(
             df["f1_combined"].mean(), ens_metrics["macro_f1"]
