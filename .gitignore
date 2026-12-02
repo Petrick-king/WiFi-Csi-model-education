@@ -17,6 +17,8 @@ results_protocol/*/
 results_robustness/**/*.pt
 results_multi/**/*.pt
 results_video/**/*.pt
+results_band/**/*.pt
+results_band_phase/**/*.pt
 results_smoke/
 results_quick/
 results_dbg/

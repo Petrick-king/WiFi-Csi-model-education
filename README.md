@@ -44,6 +44,8 @@
 | `results_onnx/ONNX.md` | ONNX FP32/INT8, latency, размер |
 | `results_video/DISTILL.md` | видео-учитель → CSI-студент |
 | `results_streaming/STREAMING.md` | скользящее окно |
+| `results_band/BAND.md` | band-aware модели + TTA/ensemble |
+| `docs/УЛУЧШЕНИЕ_ТОЧНОСТИ.md` | почему band-aware, протокол и цифры |
 
 Личные учебные материалы (`ДЛЯ ЧЕГО ЭТО ВСЁ.md`, `docs/КАК_РАБОТАЕТ_WIFI_CSI.md`,
 `docs/НАУЧНАЯ_НОВИЗНА.md`, `docs/ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md`,
@@ -89,6 +91,14 @@ python -m pip install -r requirements.txt
 ```
 
 Проверено на Python 3.14 / CPU, PyTorch 2.15 (GPU не нужен).
+
+Опциональные зависимости для 2.x (ONNX/INT8, видео): `requirements-extra.txt`.
+Тесты: `requirements-dev.txt`.
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
 
 Быстрая проверка, что всё работает (одна комната, ~5 минут):
 
@@ -341,6 +351,24 @@ WiFi csi WIMANS/
 архитектуры**: у 2D-CNN небольшой положительный, но меньше разброса; у
 1D-CNN устойчиво отрицательный. Подробности — `results_seeds/STATS.md`.
 
+### Band-aware модели (улучшение точности)
+
+Анализ ошибок показал двукратный разрыв: 5 ГГц — 0.65, 2.4 ГГц — 0.34.
+Поэтому обучены отдельные 2D-CNN на каждый диапазон (NIC знает канал, так
+что маршрутизация реализуема), 5 seed'ов, TTA и ансамбль:
+
+| Режим | macro-F1 |
+|---|---|
+| mixed-band baseline (`amp_butter` + 2D-CNN) | 0.4615 ± 0.0321 |
+| band-aware, оба диапазона | **0.5275 ± 0.0239** |
+| band-aware + TTA + ensemble (оба) | **0.5439** |
+| **5 ГГц, одна модель** | **0.7533 ± 0.0135** |
+| **5 ГГц, ensemble 5 seed'ов** | **0.7742** |
+| 2.4 ГГц | 0.2775 ± 0.0563 |
+
+5 ГГц — сильный режим для современных роутеров; 2.4 ГГц остаётся узким
+местом из-за потерь пакетов и помех. Подробности — `results_band/BAND.md`.
+
 Ключевое: полосовая фильтрация даёт больший прирост, чем смена архитектуры;
 фаза информативна сама по себе, но её конкатенация с амплитудой не окупается;
 оптимум по Парето — `amp_butter` + 2D-CNN.
@@ -383,6 +411,8 @@ python scripts/15_error_analysis.py
 | `22_onnx_export.py` | ONNX FP32 + INT8, latency/размер | `results_onnx/ONNX.md` |
 | `23_video_distill.py` | видео-учитель → CSI-студент | `results_video/DISTILL.md` |
 | `24_streaming_demo.py` | скользящее окно по потоку | `results_streaming/STREAMING.md` |
+| `30_band_models.py` | отдельные модели на 2.4/5 ГГц, 5 seed'ов | `results_band/` |
+| `31_band_eval.py` | merged/TTA/ensemble | `results_band/BAND.md` |
 
 Ключевые результаты 2.x:
 

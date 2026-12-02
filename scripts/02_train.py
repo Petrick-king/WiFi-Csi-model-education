@@ -49,6 +49,7 @@ def parse_args():
     )
     p.add_argument("--test-env", default="classroom")
     p.add_argument("--test-band", default="5")
+    p.add_argument("--band", default=None, choices=["2.4", "5"])
     p.add_argument("--no-augment", action="store_true")
     p.add_argument("--per-sample-norm", action="store_true")
     p.add_argument("--threads", type=int, default=0)
@@ -59,8 +60,11 @@ def parse_args():
     return p.parse_args()
 
 
-def run_name(variant: str, model: str, split: str, seed: int) -> str:
-    return f"{variant}__{model}__{split}__s{seed}"
+def run_name(
+    variant: str, model: str, split: str, seed: int, band: str | None = None
+) -> str:
+    suffix = f"__b{band}" if band else ""
+    return f"{variant}__{model}__{split}__s{seed}{suffix}"
 
 
 def main():
@@ -79,7 +83,7 @@ def main():
 
     t_all = time.time()
     for k, (variant, model) in enumerate(jobs, 1):
-        name = run_name(variant, model, args.split, args.seed)
+        name = run_name(variant, model, args.split, args.seed, args.band)
         run_dir = Path(args.out) / name
         if args.skip_existing and (run_dir / "result.json").exists():
             print(f"[{k}/{len(jobs)}] skip existing {name}")
@@ -103,6 +107,7 @@ def main():
             test_band=args.test_band,
             augment=not args.no_augment,
             per_sample_norm=args.per_sample_norm,
+            band=args.band,
             grad_clip=args.grad_clip,
             threads=args.threads,
             num_workers=args.num_workers,

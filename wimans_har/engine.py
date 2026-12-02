@@ -72,12 +72,14 @@ def run_training(
     label_smoothing: float = 0.05,
     patience: int = 8,
     seed: int = 39,
+    split_seed: int | None = None,
     width: float = 1.0,
     split: str = "within",
     test_env: str = "classroom",
     test_band: str = "5",
     augment: bool = True,
     per_sample_norm: bool = False,
+    band: str | None = None,
     grad_clip: float = 1.0,
     threads: int = 0,
     num_workers: int = 0,
@@ -101,10 +103,12 @@ def run_training(
         variant,
         split=split,
         seed=seed,
+        split_seed=split_seed,
         test_env=test_env,
         test_band=test_band,
         augment=augment,
         per_sample_norm=per_sample_norm,
+        band=band,
     )
     meta = info["meta"]
     task = info["task"]
@@ -233,6 +237,7 @@ def run_training(
         "width": width,
         "split": {
             "mode": split,
+            "seed": seed if split_seed is None else split_seed,
             "test_env": test_env,
             "test_band": test_band,
             "sizes": {
@@ -247,6 +252,7 @@ def run_training(
             "seq_len": seq_len,
             "fs": meta["fs"],
             "n_samples": meta["n_samples"],
+            "band": band,
             "variant_description": info["variant_info"]["description"],
         },
         "hyperparameters": {

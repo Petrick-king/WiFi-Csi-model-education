@@ -212,14 +212,21 @@ def build_datasets(
     *,
     split: str = "within",
     seed: int = 39,
+    split_seed: int | None = None,
     val_size: float = 0.15,
     test_size: float = 0.15,
     test_env: str = "classroom",
     test_band: str = "5",
     augment: bool = True,
     per_sample_norm: bool = False,
+    band: str | None = None,
 ) -> tuple[CSIDataset, CSIDataset, CSIDataset, dict]:
-    """Create train/val/test datasets for a given cache variant."""
+    """Create train/val/test datasets for a given cache variant.
+
+    ``band`` optionally restricts every split to one WiFi band (``"2.4"`` or
+    ``"5"``).  This is used for band-aware routing: the NIC knows which
+    channel it listens to, so a separate model per band is deployable.
+    """
     cache_dir = Path(cache_dir)
     meta = load_meta(cache_dir / "meta.json")
     info = meta["variants"][variant]
@@ -229,12 +236,20 @@ def build_datasets(
     splits = split_indices(
         meta,
         mode=split,
-        seed=seed,
+        seed=seed if split_seed is None else split_seed,
         val_size=val_size,
         test_size=test_size,
         test_env=test_env,
         test_band=test_band,
     )
+
+    if band is not None:
+        band_arr = np.asarray(meta["band"])
+        for key in ("train", "val", "test"):
+            selected = splits[key][band_arr[splits[key]] == band]
+            if len(selected) == 0:
+                raise ValueError(f"no {band} GHz samples in split {key!r}")
+            splits[key] = selected
 
     mean, std = channel_stats(path, splits["train"])
     common = dict(
@@ -257,6 +272,7 @@ def build_datasets(
         "channels": int(info["channels"]),
         "seq_len": int(meta["seq_len"]),
         "task": meta["task"],
+        "band": band,
         "mean": mean,
         "std": std,
     }
