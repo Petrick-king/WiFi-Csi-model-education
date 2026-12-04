@@ -3,7 +3,8 @@
     python scripts/21_openset.py --unknown jump wave
 
 For each held-out class we train an 8-class 2D-CNN and score known vs unknown
-windows with max-softmax and energy.  Reports AUROC and TPR at 5 % FPR.
+windows with max-softmax, energy and Mahalanobis distance in logit space.
+Reports AUROC and TPR at 5 % FPR.
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from torch import nn  # noqa: E402
 from torch.utils.data import DataLoader  # noqa: E402
 
 from wimans_har.annotations import load_meta  # noqa: E402
-from wimans_har.dataset import CSIDataset, split_indices  # noqa: E402
+from wimans_har.dataset import CSIDataset, channel_stats, split_indices  # noqa: E402
 from wimans_har.models.registry import build_model  # noqa: E402
 from wimans_har.rigor.report import md_table, write_md  # noqa: E402
 from wimans_har.utils import configure_threads, set_seed  # noqa: E402
@@ -48,6 +49,7 @@ def parse_args():
     p.add_argument("--seed", type=int, default=39)
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--split", default="within_clip")
+    p.add_argument("--split-seed", type=int, default=None)
     return p.parse_args()
 
 
@@ -70,6 +72,28 @@ def softmax_np(z: np.ndarray) -> np.ndarray:
 def energy(logits: np.ndarray) -> np.ndarray:
     z = logits - logits.max(axis=1, keepdims=True)
     return np.log(np.exp(z).sum(axis=1)) + logits.max(axis=1)
+
+
+def fit_mahalanobis(
+    logits: np.ndarray, y: np.ndarray, n_classes: int, reg: float = 1e-3
+):
+    """Class means and shared covariance in logit space."""
+    means = np.stack(
+        [logits[y == c].mean(axis=0) for c in range(n_classes)]
+    )
+    cov = np.cov(logits.T) + reg * np.eye(logits.shape[1])
+    return means, np.linalg.pinv(cov)
+
+
+def mahalanobis_score(
+    logits: np.ndarray, means: np.ndarray, inv_cov: np.ndarray
+) -> np.ndarray:
+    """Minimum Mahalanobis distance to a known class mean (higher = OOD)."""
+    distances = []
+    for mu in means:
+        diff = logits - mu
+        distances.append(np.einsum("ij,jk,ik->i", diff, inv_cov, diff))
+    return np.min(np.stack(distances), axis=0)
 
 
 def train_known(
@@ -121,11 +145,12 @@ def main():
     path = cache / info["file"]
     labels = np.asarray(meta["labels"])
     class_names = meta["class_names"]
-    # use the normalization of the reference run (same split and seed)
-    ref = ROOT / "results" / f"{args.variant}__cnn2d__{args.split}__s{args.seed}"
-    norm = np.load(ref / "norm_stats.npz")
-    mean, std = norm["mean"], norm["std"]
-    splits = split_indices(meta, mode=args.split, seed=args.seed)
+    splits = split_indices(
+        meta,
+        mode=args.split,
+        seed=args.seed if args.split_seed is None else args.split_seed,
+    )
+    mean, std = channel_stats(path, splits["train"])
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -175,9 +200,23 @@ def main():
         known_prob = softmax_np(known_logits)
         unknown_prob = softmax_np(unknown_logits)
 
+        train_fit_ds = CSIDataset(
+            path, subset(splits["train"]), y_new, mean, std,
+            task="single", augment=False, seed=args.seed,
+        )
+        fit_loader = DataLoader(train_fit_ds, batch_size=256, shuffle=False)
+        fit_logits, fit_y = evaluate(model, fit_loader, len(known_names))
+        mah_means, mah_inv = fit_mahalanobis(
+            fit_logits, fit_y, len(known_names)
+        )
+
         score_pairs = {
             "max_softmax": (-known_prob.max(axis=1), -unknown_prob.max(axis=1)),
             "energy": (-energy(known_logits), -energy(unknown_logits)),
+            "mahalanobis": (
+                mahalanobis_score(known_logits, mah_means, mah_inv),
+                mahalanobis_score(unknown_logits, mah_means, mah_inv),
+            ),
         }
         for score_name, (ks, us) in score_pairs.items():
             y_score = np.concatenate([ks, us])
@@ -224,7 +263,8 @@ def main():
     lines = ["# Open-set: обнаружение неизвестного действия", ""]
     lines.append(
         "Один класс полностью исключается из обучения; модель должна "
-        "отличить его окна от известных. Оценки: max-softmax и energy."
+        "отличить его окна от известных. Оценки: max-softmax, energy и "
+        "Mahalanobis-расстояние в пространстве логитов."
     )
     lines.append("")
     lines.append(md_table(df.set_index("unknown"), 4))

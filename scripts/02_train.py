@@ -41,6 +41,7 @@ def parse_args():
     p.add_argument("--patience", type=int, default=8)
     p.add_argument("--grad-clip", type=float, default=1.0)
     p.add_argument("--seed", type=int, default=39)
+    p.add_argument("--split-seed", type=int, default=None)
     p.add_argument("--width", type=float, default=1.0)
     p.add_argument(
         "--split",
@@ -61,10 +62,18 @@ def parse_args():
 
 
 def run_name(
-    variant: str, model: str, split: str, seed: int, band: str | None = None
+    variant: str,
+    model: str,
+    split: str,
+    seed: int,
+    band: str | None = None,
+    split_seed: int | None = None,
 ) -> str:
     suffix = f"__b{band}" if band else ""
-    return f"{variant}__{model}__{split}__s{seed}{suffix}"
+    name = f"{variant}__{model}__{split}__s{seed}{suffix}"
+    if split_seed is not None and split_seed != seed:
+        name += f"__sp{split_seed}"
+    return name
 
 
 def main():
@@ -83,7 +92,9 @@ def main():
 
     t_all = time.time()
     for k, (variant, model) in enumerate(jobs, 1):
-        name = run_name(variant, model, args.split, args.seed, args.band)
+        name = run_name(
+            variant, model, args.split, args.seed, args.band, args.split_seed
+        )
         run_dir = Path(args.out) / name
         if args.skip_existing and (run_dir / "result.json").exists():
             print(f"[{k}/{len(jobs)}] skip existing {name}")
@@ -101,6 +112,7 @@ def main():
             label_smoothing=args.label_smoothing,
             patience=args.patience,
             seed=args.seed,
+            split_seed=args.split_seed,
             width=args.width,
             split=args.split,
             test_env=args.test_env,

@@ -60,6 +60,15 @@ def test_split_indices_are_disjoint(tmp_path):
     assert len(train) + len(val) + len(test) == len(meta["labels"])
 
 
+def test_within_split_has_no_shared_sessions(tmp_path):
+    cache = make_cache(tmp_path)
+    meta = json.loads((cache / "meta.json").read_text(encoding="utf-8"))
+    splits = split_indices(meta, mode="within", seed=39)
+    groups = np.asarray(meta["groups"])
+    for a, b in (("train", "val"), ("train", "test"), ("val", "test")):
+        assert not (set(groups[splits[a]]) & set(groups[splits[b]]))
+
+
 def test_cross_env_test_is_one_environment(tmp_path):
     cache = make_cache(tmp_path)
     meta = json.loads((cache / "meta.json").read_text(encoding="utf-8"))

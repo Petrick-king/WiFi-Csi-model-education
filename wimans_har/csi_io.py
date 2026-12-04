@@ -10,6 +10,22 @@ import scipy.io as sio
 EXPECTED_SHAPE = (3, 3, 30)
 
 
+def unwrap_timestamp_us(raw: np.ndarray) -> np.ndarray:
+    """Convert the 32-bit Intel-5300 microsecond counter to seconds.
+
+    ``timestamp_low`` wraps every ~71.6 minutes.  A capture that crosses the
+    wrap must not lose all packets after it, so differences are unwrapped
+    modulo ``2**32`` before integration.
+    """
+    raw = np.asarray(raw, dtype=np.int64)
+    if raw.size == 0:
+        return np.empty(0, dtype=np.float64)
+    diff = np.diff(raw)
+    diff = np.where(diff < -(2**31), diff + 2**32, diff)
+    diff = np.where(diff > 2**31, diff - 2**32, diff)
+    return np.concatenate(([0], np.cumsum(diff))) / 1e6
+
+
 def load_csi_mat(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
     """Load an Intel-5300 CSI capture stored in a WiMANS ``*.mat`` file.
 
@@ -28,11 +44,12 @@ def load_csi_mat(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
     mat = sio.loadmat(str(path), squeeze_me=True, struct_as_record=False)
     traces = np.atleast_1d(mat["trace"])
 
-    ts = np.fromiter(
-        (float(int(t.timestamp_low)) for t in traces), dtype=np.float64, count=len(traces)
+    raw_ts = np.fromiter(
+        (int(t.timestamp_low) for t in traces),
+        dtype=np.int64,
+        count=len(traces),
     )
-    # Intel-5300 ``timestamp_low`` is a 32-bit microsecond counter.
-    ts = (ts - ts[0]) / 1e6
+    ts = unwrap_timestamp_us(raw_ts)
 
     first = np.asarray(traces[0].csi)
     if first.shape != EXPECTED_SHAPE:

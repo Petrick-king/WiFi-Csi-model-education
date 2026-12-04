@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from wimans_har.csi_io import unwrap_timestamp_us
 from wimans_har.dsp import (
     butter_bandpass,
     fix_length,
@@ -11,6 +12,13 @@ from wimans_har.dsp import (
     sanitize_phase,
     wavelet_denoise,
 )
+
+
+def test_timestamp_counter_wrap_is_unwrapped():
+    raw = np.array([2**32 - 2000, 2**32 - 1000, 500, 1500], dtype=np.int64)
+    ts = unwrap_timestamp_us(raw)
+    assert ts.shape == (4,)
+    assert np.allclose(ts, [0.0, 0.001, 0.0025, 0.0035])
 
 
 def test_sanitize_phase_removes_linear_trend():

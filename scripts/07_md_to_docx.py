@@ -154,7 +154,7 @@ def main():
         if md.exists():
             convert(md, md.with_suffix(".docx"))
         else:
-            print(f"[docx] missing {md}")
+            print(f"[docx] skip missing {md.name}")
 
 
 if __name__ == "__main__":

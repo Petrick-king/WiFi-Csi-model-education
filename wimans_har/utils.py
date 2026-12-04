@@ -59,15 +59,18 @@ def load_json(path: str | Path):
         return json.load(f)
 
 
-def get_logger(name: str, log_file: str | Path | None = None) -> logging.Logger:
+def get_logger(
+    name: str, log_file: str | Path | None = None, console: bool = True
+) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
     fmt = logging.Formatter("%(asctime)s | %(message)s", datefmt="%H:%M:%S")
 
-    stream = logging.StreamHandler(sys.stdout)
-    stream.setFormatter(fmt)
-    logger.addHandler(stream)
+    if console:
+        stream = logging.StreamHandler(sys.stdout)
+        stream.setFormatter(fmt)
+        logger.addHandler(stream)
 
     if log_file is not None:
         Path(log_file).parent.mkdir(parents=True, exist_ok=True)

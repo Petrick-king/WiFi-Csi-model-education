@@ -89,11 +89,14 @@ def run_training(
 ) -> dict:
     """Train one (variant, architecture) pair and persist all artefacts."""
     out_root = Path(out_root) if out_root else RESULTS_DIR
-    run_name = run_name or f"{variant}__{model_name}__{split}__s{seed}"
+    default_name = f"{variant}__{model_name}__{split}__s{seed}"
+    if split_seed is not None and split_seed != seed:
+        default_name += f"__sp{split_seed}"
+    run_name = run_name or default_name
     run_dir = out_root / run_name
     run_dir.mkdir(parents=True, exist_ok=True)
 
-    log = get_logger(f"train.{run_name}", run_dir / "train.log")
+    log = get_logger(f"train.{run_name}", run_dir / "train.log", console=verbose)
     set_seed(seed)
     threads = configure_threads(threads)
     device = torch.device("cpu")

@@ -18,7 +18,7 @@
 | Чтение сырого CSI | `wimans_har/csi_io.py` | комплексные матрицы канала Intel-5300 `(t, 3 rx, 3 tx, 30 поднесущих)` из `.mat` |
 | Цифровая фильтрация | `wimans_har/dsp.py` | очистка фазы, фильтр Баттерворта, вейвлет-шумоподавление, ресемплинг по таймстампам |
 | Кэш признаков | `wimans_har/cache.py` | однократная обработка 25 ГБ `.mat` → компактные `float16` массивы |
-| Разбиение без утечек | `wimans_har/dataset.py` | сплит по **сессиям записи**, а не по отдельным окнам |
+| Разбиение без утечек | `wimans_har/dataset.py` | clip-level для сопоставимости с бенчмарком + строгий session-level для проверки |
 | Архитектуры | `wimans_har/models/` | 1D-CNN, 2D-CNN, CNN+LSTM, TCN |
 | Обучение | `wimans_har/engine.py` | AdamW, cosine LR, early stopping, метрики, артефакты |
 | Замер стоимости | `wimans_har/bench.py` | latency (batch 1/32), throughput, параметры, FLOPs |
@@ -39,12 +39,15 @@
 | `docs/ПЛАН_1X_ОТЧЁТ.md` | много seed'ов, робастность, transfer, сравнение с paper |
 | `docs/ПЛАН_2X_ОТЧЁТ.md` | multi-user, open-set, ONNX/INT8, дистилляция, streaming |
 | `results_seeds/STATS.md` | mean ± std и парные ΔF1 |
+| `results_fixed_*/STATS.md` | fixed-split baseline (clip и within) |
+| `results_fixed_*/ENSEMBLE.md` | ансамбль baseline на том же split |
 | `results_multi/MULTIUSER.md` | метрики по числу людей |
 | `results_openset/OPENSET.md` | AUROC/TPR для неизвестного действия |
 | `results_onnx/ONNX.md` | ONNX FP32/INT8, latency, размер |
 | `results_video/DISTILL.md` | видео-учитель → CSI-студент |
 | `results_streaming/STREAMING.md` | скользящее окно |
 | `results_band/BAND.md` | band-aware модели + TTA/ensemble |
+| `results_band_within/BAND.md` | то же на строгом session-split |
 | `docs/УЛУЧШЕНИЕ_ТОЧНОСТИ.md` | почему band-aware, протокол и цифры |
 
 Личные учебные материалы (`ДЛЯ ЧЕГО ЭТО ВСЁ.md`, `docs/КАК_РАБОТАЕТ_WIFI_CSI.md`,
@@ -88,6 +91,8 @@ multi-label на 9 активностей), но основные экспери
 
 ```powershell
 python -m pip install -r requirements.txt
+# тесты и 2.x-эксперименты:
+python -m pip install -r requirements-dev.txt -r requirements-extra.txt
 ```
 
 Проверено на Python 3.14 / CPU, PyTorch 2.15 (GPU не нужен).
@@ -96,7 +101,6 @@ python -m pip install -r requirements.txt
 Тесты: `requirements-dev.txt`.
 
 ```powershell
-python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
@@ -284,11 +288,12 @@ WiFi csi WIMANS/
 │   ├── dataset.py               # сплиты, нормировка, Dataset, аугментация
 │   ├── models/                  # 4 архитектуры
 │   ├── engine.py                # обучение и артефакты
+│   ├── inference.py             # инференс одного .mat (raw → класс)
 │   ├── bench.py                 # latency / FLOPs / параметры
 │   ├── metrics.py               # accuracy, macro-F1, confusion matrix
 │   ├── rigor/                   # доп. эксперименты (seeds, robustness, transfer)
 │   └── utils.py                 # seed, логи, JSON
-├── scripts/                     # 01 cache → 02 train → 03 bench → 04 report → 05 demo → 07 docx → 10-15 rigor
+├── scripts/                     # 01 cache → 02 train → 03 bench → 04 report → 05 demo → 07 docx → 10-16 rigor → 20-32 applied
 ├── results/                     # summary.md, COMPARISON.md, ERROR_ANALYSIS.md, figures/
 ├── results_seeds/               # multi-seed прогоны и STATS.md
 ├── results_robustness/          # кривые устойчивости
@@ -318,6 +323,26 @@ WiFi csi WIMANS/
 | `norm_stats.npz` | mean/std каналов (для инференса) |
 | `classification_report.txt` | precision/recall/F1 по классам |
 | `bench_t1.json` | latency при 1 потоке (после `03_benchmark.py`) |
+
+### 9.1. Инференс по одному `.mat`
+
+```powershell
+python scripts/32_predict.py `
+    --run results_band/amp_butter__cnn2d__b5__s39 `
+    --mat WiMANS/dataset/.../act_7_1.mat --topk 3 --tta
+```
+
+Скрипт берёт ровно тот preprocessing, который записан в `cache/meta.json`
+запуска, применяет `norm_stats.npz` и печатает класс с вероятностями.
+То же самое из Python:
+
+```python
+from wimans_har.inference import predict_mat
+pred = predict_mat("capture.mat", "results_band/.../s39", topk=3)
+```
+
+Это инференс одного окна, а не потоковый демонстратор; для потока см.
+`24_streaming_demo.py`.
 
 ---
 
@@ -359,15 +384,38 @@ WiFi csi WIMANS/
 
 | Режим | macro-F1 |
 |---|---|
-| mixed-band baseline (`amp_butter` + 2D-CNN) | 0.4630 ± 0.0231 (5 seed'ов) |
-| band-aware, оба диапазона | **0.5275 ± 0.0239** |
-| band-aware + TTA + ensemble (оба) | **0.5439** |
-| **5 ГГц, одна модель** | **0.7533 ± 0.0135** |
-| **5 ГГц, ensemble 5 seed'ов** | **0.7742** |
-| 2.4 ГГц | 0.2775 ± 0.0563 |
+| mixed-band baseline (`amp_butter` + 2D-CNN, 5 seed'ов, разные split'ы) | 0.4630 ± 0.0231 |
+| mixed-band baseline, fixed split `within_clip` (5 seed'ов) | 0.4632 ± 0.0195 |
+| mixed-band baseline, fixed split `within` (5 seed'ов) | 0.5040 ± 0.0200 |
+| band-aware, оба диапазона (`within_clip`, без TTA) | 0.5320 ± 0.0290 |
+| band-aware, оба диапазона (`within_clip`, +TTA) | 0.5275 ± 0.0239 |
+| band-aware + TTA + ensemble (`within_clip`) | **0.5439** |
+| **5 ГГц, одна модель (`within_clip`, без TTA)** | **0.7471 ± 0.0143** |
+| **5 ГГц, одна модель + TTA (`within_clip`)** | **0.7533 ± 0.0135** |
+| **5 ГГц, ensemble + TTA (`within_clip`)** | **0.7742** |
+| 2.4 ГГц + TTA (`within_clip`) | 0.2775 ± 0.0563 |
+| **5 ГГц, одна модель + TTA (строгий `within`)** | **0.7637 ± 0.0227** |
+| **5 ГГц, ensemble + TTA (строгий `within`)** | **0.7710** |
+| band-aware, оба диапазона + TTA (строгий `within`) | **0.5734 ± 0.0214** |
+| band-aware + ensemble + TTA (строгий `within`) | **0.5826** |
+| 2.4 ГГц + TTA (строгий `within`) | 0.2597 ± 0.0324 |
+
+Важно: 5 ГГц-результат **устойчив к строгому session-split** (0.764 против
+0.753 на clip split), то есть 0.75 — не следствие утечки соседних окон.
+Dual-band на строгом split выше (0.573), но это другой тест-набор, поэтому
+сравнивать 0.573 и 0.5275 напрямую нельзя. Сравнение с baseline на одном
+протоколе: на `within` baseline 0.5040 ± 0.0200, band-aware single + TTA
+0.5734 (**+6.9 п.п.**), ensemble + TTA 0.5826 (**+8.5 п.п.**). На `within_clip`
+fixed-split baseline 0.4632 ± 0.0195, band-aware single без TTA 0.5320
+(**+6.9 п.п.**), single + TTA 0.5275 (**+6.4 п.п.**); ensemble baseline + TTA
+0.4504, band-aware ensemble + TTA 0.5439 (**+9.3 п.п.**). Сравнивать нужно
+single-vs-single и ensemble-vs-ensemble (`results_fixed_clip/ENSEMBLE.md`).
+Смешанное число 0.4630 — 5 разных split'ов, его нельзя вычитать из 0.5275
+напрямую (но fixed-split среднее случайно совпало: 0.4632).
 
 5 ГГц — сильный режим для современных роутеров; 2.4 ГГц остаётся узким
-местом из-за потерь пакетов и помех. Подробности — `results_band/BAND.md`.
+местом из-за потерь пакетов и помех. Подробности — `results_band/BAND.md` и
+`results_band_within/BAND.md`.
 
 Ключевое: полосовая фильтрация даёт больший прирост, чем смена архитектуры;
 фаза информативна сама по себе, но её конкатенация с амплитудой не окупается;
@@ -384,22 +432,25 @@ WiFi csi WIMANS/
 
 | Скрипт | Что делает | Результат |
 |---|---|---|
-| `10_multiseed.py` | 3 seed'а для ключевых конфигураций | `results_seeds/` |
+| `10_multiseed.py` | 5 seed'ов (butter) / 3 (phase); опционально fixed split | `results_seeds/`, `results_fixed_*/` |
 | `11_stats.py` | mean ± std, bootstrap CI, парные ΔF1 | `results_seeds/STATS.md` |
 | `12_robustness.py` | потери пакетов, шум, отказ каналов | `results_robustness/ROBUSTNESS.md` |
 | `13_transfer.py` | TTN + кривая дообучения в новой комнате | `results_transfer/TRANSFER.md` |
 | `14_published_compare.py` | таблица различий с paper-протоколом | `results/COMPARISON.md` |
 | `15_error_analysis.py` | ошибки, калибровка, coverage | `results/ERROR_ANALYSIS.md` |
+| `16_ensemble.py` | ансамбль baseline на том же fixed split | `results_fixed_*/ENSEMBLE.md` |
 
 Пример полного прогона:
 
 ```powershell
-python scripts/10_multiseed.py --variants amp_butter amp_phase amp_wavelet phase_only --models cnn2d --seeds 39 40 41
+python scripts/10_multiseed.py --variants amp_butter amp_phase --models cnn2d --seeds 39 40 41 42 43 --split-seed 39
 python scripts/11_stats.py
 python scripts/12_robustness.py
 python scripts/13_transfer.py
 python scripts/14_published_compare.py
 python scripts/15_error_analysis.py
+python scripts/16_ensemble.py --results results_fixed_clip
+python scripts/16_ensemble.py --results results_fixed_within
 ```
 
 ### 11.2. Ветка `rigor-2x`: прикладные направления
@@ -411,14 +462,16 @@ python scripts/15_error_analysis.py
 | `22_onnx_export.py` | ONNX FP32 + INT8, latency/размер | `results_onnx/ONNX.md` |
 | `23_video_distill.py` | видео-учитель → CSI-студент | `results_video/DISTILL.md` |
 | `24_streaming_demo.py` | скользящее окно по потоку | `results_streaming/STREAMING.md` |
-| `30_band_models.py` | отдельные модели на 2.4/5 ГГц, 5 seed'ов | `results_band/` |
-| `31_band_eval.py` | merged/TTA/ensemble | `results_band/BAND.md` |
+| `30_band_models.py` | отдельные модели на 2.4/5 ГГц, 5 seed'ов, оба split-протокола | `results_band/`, `results_band_within/` |
+| `31_band_eval.py` | merged/TTA/ensemble, plain vs TTA | `results_band/BAND.md` |
+| `32_predict.py` | инференс одного raw `.mat` | stdout |
 
 Ключевые результаты 2.x:
 
 * multi-user: CNN+LSTM micro-F1 **0.576** против 0.450 у 2D-CNN;
-* open-set: confidence-based rejection **не работает** (AUROC ≈ 0.5–0.6);
-* ONNX INT8: сжатие ~3× (0.10 МБ), но на CPU медленнее и −3 п.п. F1;
+* open-set: confidence-based rejection **не работает** (AUROC 0.49–0.68,
+  TPR@FPR5 ≤ 14 %); Mahalanobis по логитам не лучше;
+* ONNX INT8: сжатие ~2.8× (0.10 МБ), но на CPU медленнее и −4 п.п. F1;
 * video→CSI: лёгкий видео-учитель (0.38) слабее CSI (0.495), прироста нет;
 * streaming: 0.583 на «устойчивых» окнах, 0.358 с учётом стыков клипов.
 
@@ -426,8 +479,8 @@ python scripts/15_error_analysis.py
 
 ## 12. Что можно расширить
 
-1. **6–8 seed'ов** для корректных p-value (сейчас 3 seed'а дают разброс, но
-   недостаточны для Уилкоксона).
+1. **6–8 seed'ов** для корректных p-value (сейчас 5 seed'ов для butter и
+   3 для phase — этого мало для Уилкоксона).
 2. **Сильный видео-учитель** (R3D-18/Swin на 1080p) для дистилляции; текущий
    64×64 CNN слишком слаб.
 3. **Unknown-класс / distance-based OOD** вместо confidence-based rejection.

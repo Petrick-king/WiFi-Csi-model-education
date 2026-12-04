@@ -4,14 +4,18 @@ Every run is written to its own directory ``<variant>__<model>__<split>__s<seed>
 under ``--out`` (default ``results_seeds``), so the baseline ``results/`` is
 never touched.
 
-    python scripts/10_multiseed.py --seeds 39 40 41
+Use ``--split-seed`` to keep one fixed train/val/test split across model seeds
+(required for a valid seed ensemble and for protocol-matched comparisons).
 
-Runtime on CPU: ~3-4 hours for the default 18 runs.
+    python scripts/10_multiseed.py --seeds 39 40 41 42 43 --split-seed 39
+
+Runtime on CPU: ~3-4 hours for the default 12 runs.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -40,10 +44,41 @@ def parse_args():
     p.add_argument("--lr", type=float, default=1e-3)
     p.add_argument("--width", type=float, default=1.0)
     p.add_argument("--split", default="within_clip")
+    p.add_argument("--split-seed", type=int, default=None)
     p.add_argument("--threads", type=int, default=10)
     p.add_argument("--skip-existing", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     return p.parse_args()
+
+
+def check_existing(run_dir: Path, args, variant: str, model: str, seed: int) -> bool:
+    """Return True only if an existing run matches the requested protocol."""
+    path = run_dir / "result.json"
+    if not path.exists():
+        return False
+    r = json.loads(path.read_text(encoding="utf-8"))
+    expected_split_seed = args.split_seed if args.split_seed is not None else seed
+    got_split = r.get("split", {})
+    mismatches = []
+    if r.get("variant") != variant:
+        mismatches.append(f"variant {r.get('variant')!r}")
+    if r.get("model") != model:
+        mismatches.append(f"model {r.get('model')!r}")
+    if r.get("seed") != seed:
+        mismatches.append(f"seed {r.get('seed')!r}")
+    if got_split.get("mode") != args.split:
+        mismatches.append(f"split {got_split.get('mode')!r}")
+    if got_split.get("seed") != expected_split_seed:
+        mismatches.append(
+            f"split_seed {got_split.get('seed')!r} (expected {expected_split_seed})"
+        )
+    if mismatches:
+        raise SystemExit(
+            f"refusing to skip {run_dir.name}: existing run has "
+            + ", ".join(mismatches)
+            + ". Use another --out or remove the directory."
+        )
+    return True
 
 
 def main():
@@ -71,7 +106,7 @@ def main():
     for k, (variant, model, seed) in enumerate(jobs, 1):
         name = f"{variant}__{model}__{args.split}__s{seed}"
         run_dir = Path(args.out) / name
-        if args.skip_existing and (run_dir / "result.json").exists():
+        if args.skip_existing and check_existing(run_dir, args, variant, model, seed):
             print(f"[{k}/{len(jobs)}] skip {name}")
             continue
         print(f"\n[{k}/{len(jobs)}] >>> {name}")
@@ -85,6 +120,7 @@ def main():
             lr=args.lr,
             patience=args.patience,
             seed=seed,
+            split_seed=args.split_seed,
             width=args.width,
             split=args.split,
             threads=args.threads,

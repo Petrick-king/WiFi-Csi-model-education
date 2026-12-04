@@ -18,7 +18,11 @@ results_robustness/**/*.pt
 results_multi/**/*.pt
 results_video/**/*.pt
 results_band/**/*.pt
+results_band_within/**/*.pt
 results_band_phase/**/*.pt
+results_fixed/**/*.pt
+results_fixed_clip/**/*.pt
+results_fixed_within/**/*.pt
 results_smoke/
 results_quick/
 results_dbg/

@@ -1,0 +1,191 @@
+{
+  "run": "amp_butter__cnn2d__within__s43",
+  "model": "cnn2d",
+  "variant": "amp_butter",
+  "task": "single",
+  "seed": 43,
+  "width": 1.0,
+  "split": {
+    "mode": "within",
+    "seed": 39,
+    "test_env": "classroom",
+    "test_band": "5",
+    "sizes": {
+      "train": 2574,
+      "val": 495,
+      "test": 495
+    }
+  },
+  "data": {
+    "cache": "D:\\WiFi csi WIMANS\\cache\\main",
+    "channels": 270,
+    "seq_len": 150,
+    "fs": 50.0,
+    "n_samples": 3564,
+    "band": null,
+    "variant_description": "CSI amplitude + zero-phase Butterworth band-pass"
+  },
+  "hyperparameters": {
+    "epochs": 30,
+    "batch_size": 64,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "label_smoothing": 0.05,
+    "patience": 15,
+    "augment": true,
+    "per_sample_norm": false,
+    "grad_clip": 1.0,
+    "threads": 10
+  },
+  "training": {
+    "epochs_run": 30,
+    "best_epoch": 28,
+    "best_val_score": 0.4790267489996711,
+    "seconds": 486.0
+  },
+  "test": {
+    "accuracy": 0.501010101010101,
+    "macro_f1": 0.48519531891956,
+    "weighted_f1": 0.4851953189195601,
+    "per_class_f1": {
+      "jump": 0.5797101449275363,
+      "lie_down": 0.34782608695652173,
+      "nothing": 0.6756756756756757,
+      "pick_up": 0.4,
+      "rotation": 0.4854368932038835,
+      "sit_down": 0.3333333333333333,
+      "stand_up": 0.4854368932038835,
+      "walk": 0.58,
+      "wave": 0.4793388429752066
+    },
+    "confusion_matrix": [
+      [
+        40,
+        3,
+        3,
+        1,
+        2,
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        3,
+        16,
+        7,
+        7,
+        0,
+        13,
+        3,
+        0,
+        6
+      ],
+      [
+        0,
+        0,
+        50,
+        0,
+        0,
+        0,
+        1,
+        0,
+        4
+      ],
+      [
+        3,
+        1,
+        4,
+        19,
+        5,
+        0,
+        9,
+        1,
+        13
+      ],
+      [
+        14,
+        2,
+        2,
+        3,
+        25,
+        0,
+        0,
+        7,
+        2
+      ],
+      [
+        6,
+        6,
+        2,
+        3,
+        7,
+        15,
+        7,
+        6,
+        3
+      ],
+      [
+        5,
+        2,
+        7,
+        6,
+        2,
+        6,
+        25,
+        0,
+        2
+      ],
+      [
+        7,
+        4,
+        4,
+        0,
+        7,
+        0,
+        0,
+        29,
+        4
+      ],
+      [
+        5,
+        3,
+        14,
+        1,
+        0,
+        1,
+        2,
+        0,
+        29
+      ]
+    ],
+    "classification_report": "              precision    recall  f1-score   support\n\n        jump     0.4819    0.7273    0.5797        55\n    lie_down     0.4324    0.2909    0.3478        55\n     nothing     0.5376    0.9091    0.6757        55\n     pick_up     0.4750    0.3455    0.4000        55\n    rotation     0.5208    0.4545    0.4854        55\n    sit_down     0.4286    0.2727    0.3333        55\n    stand_up     0.5208    0.4545    0.4854        55\n        walk     0.6444    0.5273    0.5800        55\n        wave     0.4394    0.5273    0.4793        55\n\n    accuracy                         0.5010       495\n   macro avg     0.4979    0.5010    0.4852       495\nweighted avg     0.4979    0.5010    0.4852       495\n",
+    "loss": 1.4734001243957366
+  },
+  "bench": {
+    "parameters": 65913,
+    "model_size_mb": 0.251,
+    "batch_1": {
+      "latency_mean_ms": 1.8856499996521354,
+      "latency_median_ms": 2.083600000332808,
+      "latency_p95_ms": 2.177619999201852,
+      "latency_std_ms": 0.33901771902275335
+    },
+    "throughput_1_samples_per_s": 530.3211095295945,
+    "batch_32": {
+      "latency_mean_ms": 25.390763334386673,
+      "latency_median_ms": 24.883199999749195,
+      "latency_p95_ms": 27.982980003434932,
+      "latency_std_ms": 1.5998553673904048
+    },
+    "throughput_32_samples_per_s": 1260.3008258779857,
+    "flops_per_sample": 98132384.0,
+    "gflops_per_sample": 0.0981,
+    "input_shape": [
+      150,
+      270
+    ],
+    "task": "single",
+    "num_classes": 9
+  }
+}

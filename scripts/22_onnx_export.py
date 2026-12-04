@@ -42,6 +42,12 @@ from wimans_har.rigor.common import (  # noqa: E402
 )
 from wimans_har.rigor.report import md_table, write_md  # noqa: E402
 
+# torch.onnx's dynamo exporter prints emoji status messages; the default
+# Windows console code page (cp1251) cannot encode them and aborts the export.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(errors="replace")
+
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
@@ -208,12 +214,23 @@ def main():
         "полностью, используется dynamic fallback — это отмечено в названии."
     )
     lines.append("")
+    int8_row = df[df["model"].str.contains("INT8")].iloc[0]
+    fp32_row = df[df["model"] == "ONNX FP32"].iloc[0]
+    loss = fp32_row["macro_f1"] - int8_row["macro_f1"]
+    if loss >= 0:
+        f1_text = f"и теряет {loss:.3f} macro-F1"
+    else:
+        f1_text = f"и получает {-loss:.3f} macro-F1"
     lines.append(
-        "**Вывод.** INT8 даёт примерно 3-кратное сжатие (0.10 МБ против "
-        "0.29 МБ FP32), но на этом CPU QDQ-граф медленнее FP32 (4.05 против "
-        "2.71 мс) и теряет ~3 п.п. macro-F1. Для микроконтроллера/NPU "
-        "соотношение может быть другим — квантование нужно мерить на целевом "
-        "устройстве, а не переносить вывод с CPU."
+        "**Вывод.** INT8 даёт примерно "
+        f"{fp32_row['size_mb'] / int8_row['size_mb']:.1f}-кратное сжатие "
+        f"({int8_row['size_mb']:.2f} МБ против {fp32_row['size_mb']:.2f} МБ "
+        "FP32), но на этом CPU QDQ-граф "
+        f"{'медленнее' if int8_row['latency_ms'] > fp32_row['latency_ms'] else 'быстрее'} "
+        f"FP32 ({int8_row['latency_ms']:.2f} против "
+        f"{fp32_row['latency_ms']:.2f} мс) {f1_text}. Для "
+        "микроконтроллера/NPU соотношение может быть другим — квантование "
+        "нужно мерить на целевом устройстве, а не переносить вывод с CPU."
     )
     write_md(out / "ONNX.md", lines)
     print(df.to_string(index=False))
