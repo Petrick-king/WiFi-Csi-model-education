@@ -172,7 +172,7 @@ def main():
     lines.append("## 95 % bootstrap-интервалы macro-F1 по seed'ам")
     lines.append("")
     detailed = df[
-        ["variant", "model", "seed", "macro_f1", "ci_low", "ci_high", "accuracy"]
+        ["variant", "model", "seed", "device", "macro_f1", "ci_low", "ci_high", "accuracy"]
     ].sort_values(["variant", "model", "seed"])
     lines.append(md_table(detailed.set_index("variant")))
     lines.append("")

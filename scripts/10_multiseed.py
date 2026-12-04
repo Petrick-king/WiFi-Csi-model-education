@@ -45,6 +45,11 @@ def parse_args():
     p.add_argument("--width", type=float, default=1.0)
     p.add_argument("--split", default="within_clip")
     p.add_argument("--split-seed", type=int, default=None)
+    p.add_argument(
+        "--device",
+        default="auto",
+        choices=["auto", "cpu", "cuda", "directml"],
+    )
     p.add_argument("--threads", type=int, default=10)
     p.add_argument("--skip-existing", action="store_true")
     p.add_argument("--dry-run", action="store_true")
@@ -121,6 +126,7 @@ def main():
             patience=args.patience,
             seed=seed,
             split_seed=args.split_seed,
+            device=args.device,
             width=args.width,
             split=args.split,
             threads=args.threads,

@@ -54,6 +54,8 @@
 
 mixed baseline (`amp_butter` + 2D-CNN, 5 seed'ов): **0.4632 ± 0.0195**; band-aware single (no TTA): **0.5320**; single + TTA: **0.5275**; ensemble (no TTA): **0.5361**; ensemble + TTA: **0.5439**.
 
+**Ансамбль vs ансамбль.** Baseline + TTA: **0.4504**; band-aware + TTA: **0.5439**; Δ = **+0.0935**.
+
 **Протокол.** Baseline обучен на том же фиксированном split (`split_seed=39`), поэтому сравнение корректно: single-vs-single и ensemble-vs-ensemble (см. `results_fixed_clip/ENSEMBLE.md`).
 
 **5 GHz deployment mode:** одна 5-ГГц модель без TTA даёт **0.7471**, с TTA — **0.7533**, ансамбль без TTA — **0.7588**, ансамбль + TTA — **0.7742**. Это режим для современных роутеров, где 5 ГГц доступен; 2.4 ГГц остаётся узким местом из-за потерь пакетов и помех.

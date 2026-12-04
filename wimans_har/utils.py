@@ -28,6 +28,31 @@ def configure_threads(threads: int = 0) -> int:
     return threads
 
 
+def resolve_device(device: str = "auto") -> torch.device:
+    """Resolve ``auto`` to CUDA, DirectML (Windows AMD/Intel) or CPU.
+
+    Training can use a GPU while latency benchmarking stays on CPU, because
+    the deployment target is an edge CPU/NPU.  DirectML is optional: the
+    package is only imported when available.
+    """
+    if device == "directml":
+        import torch_directml
+
+        return torch_directml.device()
+    if device and device != "auto":
+        return torch.device(device)
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    try:
+        import torch_directml
+
+        if torch_directml.is_available():
+            return torch_directml.device()
+    except Exception:
+        pass
+    return torch.device("cpu")
+
+
 def to_jsonable(obj):
     """Recursively convert numpy/torch types into JSON-serialisable objects."""
     if isinstance(obj, dict):

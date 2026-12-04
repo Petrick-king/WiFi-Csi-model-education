@@ -27,6 +27,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
+from scipy.stats import wilcoxon  # noqa: E402
 from sklearn.metrics import accuracy_score, f1_score  # noqa: E402
 
 from wimans_har.rigor.common import (  # noqa: E402
@@ -162,17 +163,39 @@ def main():
         baseline_runs = sorted(Path(args.baseline_results).glob("*/result.json"))
         if not baseline_runs:
             raise SystemExit(f"no baseline runs in {args.baseline_results}")
-        vals = [
-            float(json.loads(p.read_text(encoding="utf-8"))["test"]["macro_f1"])
-            for p in baseline_runs
-        ]
+        baseline_by_seed: dict[int, float] = {}
+        for p in baseline_runs:
+            br = json.loads(p.read_text(encoding="utf-8"))
+            baseline_by_seed[int(br["seed"])] = float(br["test"]["macro_f1"])
+        vals = list(baseline_by_seed.values())
         args.baseline_f1 = float(np.mean(vals))
         args.baseline_std = float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
         args.baseline_fixed = True
+        args.baseline_label = (
+            f"mixed baseline (`amp_butter` + 2D-CNN, {len(vals)} seed'ов)"
+        )
+        # Optional ensemble-vs-ensemble comparison from ENSEMBLE.md.
+        baseline_ens_f1 = None
+        ens_md = Path(args.baseline_results) / "ENSEMBLE.md"
+        if ens_md.exists():
+            for line in ens_md.read_text(encoding="utf-8").splitlines():
+                if line.strip().startswith("| tta |"):
+                    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                    try:
+                        baseline_ens_f1 = float(cells[2])
+                    except (IndexError, ValueError):
+                        pass
         print(
             f"[band] baseline: {len(vals)} runs, "
             f"macro-F1 {args.baseline_f1:.4f} ± {args.baseline_std:.4f}"
+            + (
+                f"; ensemble TTA {baseline_ens_f1:.4f}"
+                if baseline_ens_f1 is not None
+                else ""
+            )
         )
+    else:
+        baseline_ens_f1 = None
 
     rows = []
     ensemble: dict[str, dict[str, list[tuple[np.ndarray, np.ndarray]]]] = {
@@ -348,6 +371,13 @@ def main():
         f"**{ens_metrics['plain']['macro_f1']:.4f}**; ensemble + TTA: "
         f"**{ens_metrics['tta']['macro_f1']:.4f}**."
     )
+    if baseline_ens_f1 is not None:
+        lines.append("")
+        lines.append(
+            f"**Ансамбль vs ансамбль.** Baseline + TTA: **{baseline_ens_f1:.4f}**; "
+            f"band-aware + TTA: **{ens_metrics['tta']['macro_f1']:.4f}**; "
+            f"Δ = **{ens_metrics['tta']['macro_f1'] - baseline_ens_f1:+.4f}**."
+        )
     lines.append("")
     if split_mode == "within_clip":
         if args.baseline_fixed:
@@ -372,6 +402,20 @@ def main():
             "clip-level результатами."
         )
     lines.append("")
+    if args.baseline_results:
+        paired = df.set_index("seed")["f1_combined"].copy()
+        paired = paired[paired.index.isin(baseline_by_seed.keys())]
+        base = np.array([baseline_by_seed[int(s)] for s in paired.index])
+        if len(paired) >= 6:
+            deltas = paired.to_numpy() - base
+            stat, p_value = wilcoxon(deltas)
+            lines.append(
+                f"**Парный тест (same seed, no TTA).** n={len(deltas)}, "
+                f"ΔF1 = {deltas.mean():+.4f} ± {deltas.std(ddof=1):.4f}, "
+                f"Wilcoxon p={p_value:.4f}. Это честное сравнение "
+                "single-vs-single на одном split; TTA/ensemble показаны выше."
+            )
+            lines.append("")
     lines.append(
         "**5 GHz deployment mode:** одна 5-ГГц модель без TTA даёт "
         f"**{df['f1_5'].mean():.4f}**, с TTA — **{df['f1_5_tta'].mean():.4f}**, "

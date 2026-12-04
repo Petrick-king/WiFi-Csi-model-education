@@ -133,4 +133,5 @@ def summarize_run(run_dir: str | Path) -> dict:
         "train_seconds": result["training"]["seconds"],
         "epochs_run": result["training"]["epochs_run"],
         "best_epoch": result["training"]["best_epoch"],
+        "device": result.get("hyperparameters", {}).get("device", "cpu"),
     }

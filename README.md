@@ -33,6 +33,7 @@
 |---|---|
 | `README.md` | запуск, структура, результаты |
 | `docs/ОГРАНИЧЕНИЯ_И_УГРОЗЫ.md` | construct/internal/external validity, честные границы выводов |
+| `docs/GPU.md` | CUDA/DirectML, как включить GPU и что он ускоряет |
 | `results/COMPARISON.md` | сопоставление с опубликованным бенчмарком и протоколами |
 | `results/ERROR_ANALYSIS.md` | per-class F1, путаницы, калибровка, coverage |
 | `results_robustness/ROBUSTNESS.md` | устойчивость к потерям пакетов, шуму и отказам каналов |
@@ -109,6 +110,11 @@ python -m pytest
 ```powershell
 .\run_all.ps1 -Quick
 ```
+
+**GPU.** Обучение может идти на CUDA или DirectML:
+`.\run_all.ps1 -Full -Device auto`. Latency всё равно измеряется на CPU,
+потому что целевое устройство — edge CPU/NPU. Подробности и ограничения —
+`docs/GPU.md`.
 
 ---
 
@@ -386,7 +392,7 @@ pred = predict_mat("capture.mat", "results_band/.../s39", topk=3)
 |---|---|
 | mixed-band baseline (`amp_butter` + 2D-CNN, 5 seed'ов, разные split'ы) | 0.4630 ± 0.0231 |
 | mixed-band baseline, fixed split `within_clip` (5 seed'ов) | 0.4632 ± 0.0195 |
-| mixed-band baseline, fixed split `within` (5 seed'ов) | 0.5040 ± 0.0200 |
+| mixed-band baseline, fixed split `within` (10 seed'ов) | 0.5029 ± 0.0178 |
 | band-aware, оба диапазона (`within_clip`, без TTA) | 0.5320 ± 0.0290 |
 | band-aware, оба диапазона (`within_clip`, +TTA) | 0.5275 ± 0.0239 |
 | band-aware + TTA + ensemble (`within_clip`) | **0.5439** |
@@ -394,22 +400,24 @@ pred = predict_mat("capture.mat", "results_band/.../s39", topk=3)
 | **5 ГГц, одна модель + TTA (`within_clip`)** | **0.7533 ± 0.0135** |
 | **5 ГГц, ensemble + TTA (`within_clip`)** | **0.7742** |
 | 2.4 ГГц + TTA (`within_clip`) | 0.2775 ± 0.0563 |
-| **5 ГГц, одна модель + TTA (строгий `within`)** | **0.7637 ± 0.0227** |
-| **5 ГГц, ensemble + TTA (строгий `within`)** | **0.7710** |
-| band-aware, оба диапазона + TTA (строгий `within`) | **0.5734 ± 0.0214** |
-| band-aware + ensemble + TTA (строгий `within`) | **0.5826** |
-| 2.4 ГГц + TTA (строгий `within`) | 0.2597 ± 0.0324 |
+| **5 ГГц, одна модель + TTA (строгий `within`, 10 seed'ов)** | **0.7734 ± 0.0203** |
+| **5 ГГц, ensemble + TTA (строгий `within`, 10 seed'ов)** | **0.7913** |
+| band-aware, оба + TTA (строгий `within`, 10 seed'ов) | **0.5774 ± 0.0212** |
+| band-aware + ensemble + TTA (строгий `within`, 10 seed'ов) | **0.6017** |
+| 2.4 ГГц + TTA (строгий `within`, 10 seed'ов) | 0.2529 ± 0.0411 |
 
-Важно: 5 ГГц-результат **устойчив к строгому session-split** (0.764 против
+Важно: 5 ГГц-результат **устойчив к строгому session-split** (0.773 против
 0.753 на clip split), то есть 0.75 — не следствие утечки соседних окон.
-Dual-band на строгом split выше (0.573), но это другой тест-набор, поэтому
-сравнивать 0.573 и 0.5275 напрямую нельзя. Сравнение с baseline на одном
-протоколе: на `within` baseline 0.5040 ± 0.0200, band-aware single + TTA
-0.5734 (**+6.9 п.п.**), ensemble + TTA 0.5826 (**+8.5 п.п.**). На `within_clip`
-fixed-split baseline 0.4632 ± 0.0195, band-aware single без TTA 0.5320
-(**+6.9 п.п.**), single + TTA 0.5275 (**+6.4 п.п.**); ensemble baseline + TTA
-0.4504, band-aware ensemble + TTA 0.5439 (**+9.3 п.п.**). Сравнивать нужно
-single-vs-single и ensemble-vs-ensemble (`results_fixed_clip/ENSEMBLE.md`).
+Dual-band на строгом split выше (0.577), но это другой тест-набор, поэтому
+сравнивать 0.577 и 0.5275 напрямую нельзя. Сравнение с baseline на одном
+протоколе: на `within` baseline 0.5029 ± 0.0178 (10 seed'ов), band-aware
+single + TTA 0.5774 (**+7.5 п.п.**); baseline ensemble + TTA 0.4791, band-aware
+ensemble + TTA 0.6017 (**+12.3 п.п.**); парный ΔF1 = +0.0615 ± 0.0263,
+Wilcoxon **p = 0.002**. На `within_clip` fixed-split baseline 0.4632 ± 0.0195
+(5 seed'ов), band-aware single без TTA 0.5320 (**+6.9 п.п.**), single + TTA
+0.5275 (**+6.4 п.п.**); ensemble baseline +TTA 0.4504, band-aware ensemble + TTA
+0.5439 (**+9.3 п.п.**). Сравнивать нужно single-vs-single и ensemble-vs-ensemble
+(`results_fixed_clip/ENSEMBLE.md`).
 Смешанное число 0.4630 — 5 разных split'ов, его нельзя вычитать из 0.5275
 напрямую (но fixed-split среднее случайно совпало: 0.4632).
 

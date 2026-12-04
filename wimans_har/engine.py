@@ -16,7 +16,14 @@ from .dataset import build_datasets
 from .metrics import compute_metrics, primary_score
 from .models.registry import build_model, count_parameters
 from .paths import RESULTS_DIR
-from .utils import configure_threads, get_logger, human_time, save_json, set_seed
+from .utils import (
+    configure_threads,
+    get_logger,
+    human_time,
+    resolve_device,
+    save_json,
+    set_seed,
+)
 
 
 def _make_loader(ds, batch_size: int, shuffle: bool, num_workers: int = 0):
@@ -84,6 +91,7 @@ def run_training(
     threads: int = 0,
     num_workers: int = 0,
     bench: bool = True,
+    device: str = "auto",
     run_name: str | None = None,
     verbose: bool = True,
 ) -> dict:
@@ -99,7 +107,9 @@ def run_training(
     log = get_logger(f"train.{run_name}", run_dir / "train.log", console=verbose)
     set_seed(seed)
     threads = configure_threads(threads)
-    device = torch.device("cpu")
+    resolved_device = resolve_device(device)
+    device = resolved_device
+    use_device = str(device) if device.type != "cpu" else "cpu"
 
     train_ds, val_ds, test_ds, info = build_datasets(
         cache_dir,
@@ -133,14 +143,19 @@ def run_training(
         model_name, in_channels=channels, num_classes=len(class_names), width=width
     ).to(device)
     n_params = count_parameters(model)
-    log.info(f"parameters: {n_params:,} | threads: {threads}")
+    log.info(f"parameters: {n_params:,} | threads: {threads} | device: {use_device}")
 
     if task == "single":
         criterion = nn.CrossEntropyLoss(label_smoothing=label_smoothing)
     else:
         criterion = nn.BCEWithLogitsLoss()
 
-    optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    optimizer = torch.optim.AdamW(
+        model.parameters(),
+        lr=lr,
+        weight_decay=weight_decay,
+        foreach=False if device.type == "privateuseone" else None,
+    )
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, T_max=max(epochs, 1), eta_min=lr * 0.01
     )
@@ -219,6 +234,9 @@ def run_training(
 
     bench_result = None
     if bench:
+        # Benchmark the deployable CPU model, even if training used a GPU.
+        if device.type != "cpu":
+            model.cpu()
         bench_result = benchmark_model(
             model,
             (seq_len, channels),
@@ -269,6 +287,7 @@ def run_training(
             "per_sample_norm": per_sample_norm,
             "grad_clip": grad_clip,
             "threads": threads,
+            "device": use_device,
         },
         "training": {
             "epochs_run": len(history),
@@ -285,7 +304,9 @@ def run_training(
     save_json(result, run_dir / "result.json")
     torch.save(
         {
-            "state_dict": model.state_dict(),
+            "state_dict": {
+                k: v.detach().cpu() for k, v in model.state_dict().items()
+            },
             "model": model_name,
             "variant": variant,
             "channels": channels,

@@ -9,6 +9,7 @@ import numpy as np
 
 from wimans_har.engine import run_training
 from wimans_har.inference import predict_features, variant_features
+from wimans_har.utils import resolve_device
 
 
 def make_cache(tmp_path: Path, n: int = 120, bands=("5",)) -> Path:
@@ -63,6 +64,7 @@ def test_run_training_smoke(tmp_path):
         band="5",
         threads=1,
         bench=False,
+        device="cpu",
         run_name="smoke",
     )
     assert result["run"] == "smoke"
@@ -92,6 +94,10 @@ def test_variant_features_layout():
     assert variant_features(feats, "phase_only").shape == (5, 3)
 
 
+def test_resolve_device_cpu():
+    assert resolve_device("cpu").type == "cpu"
+
+
 def test_run_training_band_and_split(tmp_path):
     cache = make_cache(tmp_path, n=180, bands=("2.4", "5"))
     out = tmp_path / "results"
@@ -109,6 +115,7 @@ def test_run_training_band_and_split(tmp_path):
         band="2.4",
         threads=1,
         bench=False,
+        device="cpu",
     )
     assert "__sp39" in result["run"]
     assert result["split"]["mode"] == "within"

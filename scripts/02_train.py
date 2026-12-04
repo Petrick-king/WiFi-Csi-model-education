@@ -42,6 +42,12 @@ def parse_args():
     p.add_argument("--grad-clip", type=float, default=1.0)
     p.add_argument("--seed", type=int, default=39)
     p.add_argument("--split-seed", type=int, default=None)
+    p.add_argument(
+        "--device",
+        default="auto",
+        choices=["auto", "cpu", "cuda", "directml"],
+        help="training device; auto = CUDA -> DirectML -> CPU",
+    )
     p.add_argument("--width", type=float, default=1.0)
     p.add_argument(
         "--split",
@@ -113,6 +119,7 @@ def main():
             patience=args.patience,
             seed=args.seed,
             split_seed=args.split_seed,
+            device=args.device,
             width=args.width,
             split=args.split,
             test_env=args.test_env,

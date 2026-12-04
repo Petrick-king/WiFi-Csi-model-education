@@ -126,14 +126,15 @@ def main():
     lines.append("")
     lines.append(
         "> **Band-aware.** 5 ГГц, одна модель: **0.7471 ± 0.0143** без TTA, "
-        "**0.7533 ± 0.0135** с TTA (clip split); строгий within — 0.7472 / "
-        "**0.7637 ± 0.0227**. Ансамбль + TTA — 0.7742 / 0.7710. Dual-band: "
-        "0.5320 / 0.5275 (clip), 0.5592 / 0.5734 (within); fixed-split baseline "
-        "clip 0.4632 ± 0.0195, within 0.5040 ± 0.0200. Честные приросты: "
-        "+6.4…+6.9 п.п. (single) и +8.5…+9.3 п.п. (ensemble vs baseline "
-        "ensemble + TTA 0.4504). Это другой режим входа, а не +29 п.п. к mixed-band "
-        "baseline; сравнение с baseline корректно только на одном split "
-        "(`results_fixed_*`)."
+        "**0.7533 ± 0.0135** с TTA (clip split); строгий within (10 seed'ов) — "
+        "0.7579 / **0.7734 ± 0.0203**. Ансамбль + TTA — "
+        "0.7742 / **0.7913**. Dual-band: 0.5320 / 0.5275 (clip), 0.5644 / 0.5774 "
+        "(within, 10 seed'ов); fixed-split baseline clip 0.4632 ± 0.0195, within "
+        "0.5029 ± 0.0178. Честные приросты: +6.4…+7.5 п.п. (single) и "
+        "+9.3…+12.3 п.п. (ensemble vs baseline ensemble: 0.4504 clip, 0.4791 "
+        "within); парный Wilcoxon p=0.002. Это другой режим входа, а не "
+        "+29 п.п. к mixed-band baseline; сравнение с baseline корректно только "
+        "на одном split (`results_fixed_*`)."
     )
     lines.append("")
     lines.append("## Почему числа нельзя сравнивать напрямую")
