@@ -13,14 +13,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-from wimans_har.paths import MODEL_LABELS, RESULTS_DIR  # noqa: E402
+from wimans_har.paths import MODEL_LABELS, RESULTS_DIR
 
 
 def parse_args():
@@ -36,7 +36,7 @@ def collect(results_dir: Path) -> pd.DataFrame:
         with open(path, "r", encoding="utf-8") as f:
             r = json.load(f)
         bench = r.get("bench") or {}
-        # Prefer the single-thread (edge-device proxy) measurement if present.
+
         bench_t1 = path.parent / "bench_t1.json"
         if bench_t1.exists():
             with open(bench_t1, "r", encoding="utf-8") as f:

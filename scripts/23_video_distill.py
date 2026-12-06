@@ -18,24 +18,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
-import torch.nn.functional as F  # noqa: E402
-from sklearn.metrics import accuracy_score, f1_score  # noqa: E402
-from torch import nn  # noqa: E402
-from torch.utils.data import DataLoader  # noqa: E402
+import numpy as np
+import pandas as pd
+import torch
+import torch.nn.functional as F
+from sklearn.metrics import accuracy_score, f1_score
+from torch import nn
+from torch.utils.data import DataLoader
 
-from wimans_har.annotations import load_meta  # noqa: E402
-from wimans_har.dataset import CSIDataset, split_indices  # noqa: E402
-from wimans_har.models.registry import build_model  # noqa: E402
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
-from wimans_har.rigor2.video import (  # noqa: E402
+from wimans_har.annotations import load_meta
+from wimans_har.dataset import CSIDataset, split_indices
+from wimans_har.models.registry import build_model
+from wimans_har.rigor.report import md_table, write_md
+from wimans_har.rigor2.video import (
     FrameCNN,
     VideoFrames,
     extract_frames,
 )
-from wimans_har.utils import configure_threads, set_seed  # noqa: E402
+from wimans_har.utils import configure_threads, set_seed
 
 
 def parse_args():
@@ -60,9 +60,6 @@ def parse_args():
     return p.parse_args()
 
 
-# ---------------------------------------------------------------------------
-# Teacher
-# ---------------------------------------------------------------------------
 @torch.no_grad()
 def eval_teacher(model, loader) -> dict:
     model.eval()
@@ -149,9 +146,6 @@ def teacher_logits_all(model, frames_path: str, n: int, n_frames: int) -> np.nda
     return np.concatenate(out)
 
 
-# ---------------------------------------------------------------------------
-# Student
-# ---------------------------------------------------------------------------
 class DistillDataset(torch.utils.data.Dataset):
     """CSI dataset + precomputed teacher logits aligned by original index."""
 

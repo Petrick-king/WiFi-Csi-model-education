@@ -1,14 +1,3 @@
-# Full experiment pipeline for the WiMANS CSI coursework.
-# Install: pip install -r requirements.txt -r requirements-dev.txt [-r requirements-extra.txt]
-# Usage:
-#   .\run_all.ps1            # base matrix + benchmark + report + tests
-#   .\run_all.ps1 -Quick     # small one-room demo
-#   .\run_all.ps1 -Full      # base + fixed-split baselines + band-aware experiments
-#   .\run_all.ps1 -Full -Device auto   # GPU (CUDA/DirectML) training, CPU latency
-#
-# 2.x experiments (multi-user, ONNX, video, streaming) are run separately;
-# see README section 11.2.
-
 param(
     [switch]$Quick,
     [switch]$Full,

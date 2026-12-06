@@ -16,12 +16,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import torch  # noqa: E402
+import torch
 
-from wimans_har.bench import benchmark_model  # noqa: E402
-from wimans_har.models.registry import build_model  # noqa: E402
-from wimans_har.paths import RESULTS_DIR  # noqa: E402
-from wimans_har.utils import configure_threads, save_json  # noqa: E402
+from wimans_har.bench import benchmark_model
+from wimans_har.models.registry import build_model
+from wimans_har.paths import RESULTS_DIR
+from wimans_har.utils import configure_threads, save_json
 
 
 def parse_args():
@@ -93,7 +93,7 @@ def main():
         out = Path(args.results) / f"benchmark_t{threads}.csv"
         df.to_csv(out, index=False)
         print(f"[bench] saved {out}")
-    except Exception as exc:  # pragma: no cover
+    except Exception as exc:
         print(f"[bench] could not save csv: {exc}")
 
 

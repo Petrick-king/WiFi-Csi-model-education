@@ -20,17 +20,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
-from scipy.stats import wilcoxon  # noqa: E402
-from sklearn.metrics import accuracy_score, f1_score  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
+from scipy.stats import wilcoxon
+from sklearn.metrics import accuracy_score, f1_score
 
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -38,8 +38,8 @@ from wimans_har.rigor.common import (  # noqa: E402
     make_dataset,
     model_from_ckpt,
 )
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
-from wimans_har.utils import configure_threads  # noqa: E402
+from wimans_har.rigor.report import md_table, write_md
+from wimans_har.utils import configure_threads
 
 
 def parse_args():
@@ -141,8 +141,7 @@ def main():
     if not runs:
         raise SystemExit(f"no runs in {results_dir}")
 
-    # Validate that all runs belong to one protocol and one preprocessing
-    # variant; otherwise "ensemble" and paired deltas are not meaningful.
+
     protocols = set()
     variants = set()
     by_seed: dict[int, dict[str, Path]] = {}
@@ -174,7 +173,7 @@ def main():
         args.baseline_label = (
             f"mixed baseline (`amp_butter` + 2D-CNN, {len(vals)} seed'ов)"
         )
-        # Optional ensemble-vs-ensemble comparison from ENSEMBLE.md.
+
         baseline_ens_f1 = None
         ens_md = Path(args.baseline_results) / "ENSEMBLE.md"
         if ens_md.exists():
@@ -246,7 +245,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "band_by_seed.csv", index=False)
 
-    # --- seed ensemble per band and per TTA mode --------------------------
+
     band_ens: dict[str, dict[str, dict]] = {"plain": {}, "tta": {}}
     ens_metrics: dict[str, dict] = {}
     ens_ci: dict[str, tuple[float, float]] = {}
@@ -426,7 +425,7 @@ def main():
     )
     write_md(out / "BAND.md", lines)
 
-    # --- plot -------------------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(9.2, 4.2))
     labels_plot = ["2.4 GHz", "5 GHz", "combined", "combined\n+TTA", "combined\nens+TTA"]
     values = [

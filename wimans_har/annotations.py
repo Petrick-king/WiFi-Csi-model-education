@@ -50,7 +50,7 @@ def select_samples(
 
     if task == "single":
         out = out[out["number_of_users"].isin(list(users))]
-        # Exactly one of the six user slots carries the activity label.
+
         filled = out[USER_ACTIVITY_COLS].apply(
             lambda r: sum(v not in ("", "nan") for v in r), axis=1
         )
@@ -107,9 +107,8 @@ def build_meta(
         "task": task,
         "n_samples": int(len(df)),
         "ids": df["label"].tolist(),
-        # ``act_7_13`` -> recording session ``act_7``: clips of one session are
-        # consecutive 3-s windows ~10 s apart, hence session-aware splitting is
-        # required to avoid temporal leakage between train and test.
+
+
         "groups": df["label"].str.rsplit("_", n=1).str[0].tolist(),
         "labels": labels.tolist(),
         "class_names": ACTIVITIES,

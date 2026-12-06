@@ -19,9 +19,6 @@ from torch import nn
 from torch.utils.data import Dataset
 
 
-# ---------------------------------------------------------------------------
-# Frame extraction
-# ---------------------------------------------------------------------------
 def _read_clip(job) -> np.ndarray:
     path, n_frames, size = job
     cap = cv2.VideoCapture(path)
@@ -35,7 +32,7 @@ def _read_clip(job) -> np.ndarray:
             break
         if i in wanted:
             frame = cv2.resize(frame, (size, size), interpolation=cv2.INTER_AREA)
-            frames.append(frame[:, :, ::-1])  # BGR -> RGB
+            frames.append(frame[:, :, ::-1])
         i += 1
     cap.release()
     if not frames:
@@ -78,9 +75,6 @@ def extract_frames(
     return out_path
 
 
-# ---------------------------------------------------------------------------
-# Dataset and teacher model
-# ---------------------------------------------------------------------------
 class VideoFrames(Dataset):
     def __init__(self, path: str | Path, indices, labels):
         self.arr = np.load(str(path), mmap_mode="r")
@@ -93,7 +87,7 @@ class VideoFrames(Dataset):
     def __getitem__(self, i):
         j = self.indices[i]
         x = np.asarray(self.arr[j], dtype=np.float32) / 255.0
-        x = np.transpose(x, (0, 3, 1, 2))  # F,C,H,W
+        x = np.transpose(x, (0, 3, 1, 2))
         x = (x - 0.5) / 0.5
         return torch.from_numpy(x), torch.tensor(int(self.labels[j]))
 

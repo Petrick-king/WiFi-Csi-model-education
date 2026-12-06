@@ -17,20 +17,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from scipy import signal  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy import signal
 
-from wimans_har.csi_io import load_csi_mat  # noqa: E402
-from wimans_har.dsp import (  # noqa: E402
+from wimans_har.csi_io import load_csi_mat
+from wimans_har.dsp import (
     butter_bandpass,
     preprocess_sample,
     sanitize_phase,
 )
-from wimans_har.paths import FIGURES_DIR, MAT_DIR  # noqa: E402
+from wimans_har.paths import FIGURES_DIR, MAT_DIR
 
 
 def parse_args():
@@ -67,9 +67,7 @@ def main():
     feats = preprocess_sample(h, ts, cfg)
     t = np.arange(feats["amp_raw"].shape[0]) / args.fs
 
-    # ------------------------------------------------------------------
-    # 1. Phase sanitization across subcarriers (one packet, one link)
-    # ------------------------------------------------------------------
+
     phase = np.angle(h).astype(np.float32)
     clean = sanitize_phase(h)
     pkt = int(0.5 * len(h))
@@ -89,9 +87,7 @@ def main():
     fig.savefig(out / "phase_sanitization_subcarriers.png", dpi=180)
     plt.close(fig)
 
-    # ------------------------------------------------------------------
-    # 2. Amplitude of one CSI stream: raw vs Butterworth vs wavelet
-    # ------------------------------------------------------------------
+
     ch = args.channel
     fig, axes = plt.subplots(3, 1, figsize=(9, 6.2), sharex=True)
     for ax, key, title in zip(
@@ -113,9 +109,7 @@ def main():
     fig.savefig(out / "amplitude_filters.png", dpi=180)
     plt.close(fig)
 
-    # ------------------------------------------------------------------
-    # 3. Power spectral density
-    # ------------------------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(7.2, 3.6))
     for key, label in [
         ("amp_raw", "raw"),
@@ -136,9 +130,7 @@ def main():
     fig.savefig(out / "psd_filters.png", dpi=180)
     plt.close(fig)
 
-    # ------------------------------------------------------------------
-    # 4. Sanitized phase vs time (motion signature)
-    # ------------------------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(9, 3))
     ax.plot(t, feats["phase_butter"][:, ch], lw=0.9)
     ax.set_xlabel("time, s")

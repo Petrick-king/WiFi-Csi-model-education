@@ -1,9 +1,9 @@
-"""Convert the Markdown coursework notes into Word documents.
+"""Convert generated Markdown reports into Word documents.
 
     python scripts/07_md_to_docx.py
 
-Produces ``ДЛЯ ЧЕГО ЭТО ВСЁ.docx`` and ``docs/НАУЧНАЯ_НОВИЗНА.docx`` with
-headings, bullet lists and tables, so the text can be pasted into the report.
+Reads ``results/COMPARISON.md`` and ``results/ERROR_ANALYSIS.md`` and writes
+adjacent ``.docx`` files with headings, bullet lists and tables.
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from docx import Document  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.shared import Cm, Pt  # noqa: E402
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
 
 
 INLINE = re.compile(r"(\*\*.+?\*\*|`.+?`)")
@@ -138,12 +138,6 @@ def main():
         "files",
         nargs="*",
         default=[
-            str(ROOT / "ДЛЯ ЧЕГО ЭТО ВСЁ.md"),
-            str(ROOT / "docs" / "НАУЧНАЯ_НОВИЗНА.md"),
-            str(ROOT / "docs" / "КАК_РАБОТАЕТ_WIFI_CSI.md"),
-            str(ROOT / "docs" / "ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md"),
-            str(ROOT / "docs" / "ОГРАНИЧЕНИЯ_И_УГРОЗЫ.md"),
-            str(ROOT / "results" / "ВЫВОДЫ.md"),
             str(ROOT / "results" / "COMPARISON.md"),
             str(ROOT / "results" / "ERROR_ANALYSIS.md"),
         ],

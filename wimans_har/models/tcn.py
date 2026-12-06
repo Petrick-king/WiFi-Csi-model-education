@@ -57,9 +57,8 @@ class TCN(nn.Module):
         super().__init__()
         ch = max(16, int(round(96 * width)))
         self.norm = nn.BatchNorm1d(in_channels)
-        # A strided convolutional stem (as in the 1D-CNN baseline) both mixes
-        # the CSI streams and gives the network a well-conditioned first layer;
-        # a bare 1x1 projection was found to collapse on this dataset.
+
+
         self.stem = nn.Sequential(
             nn.Conv1d(in_channels, ch, kernel_size=9, stride=2, padding=4, bias=False),
             nn.BatchNorm1d(ch),

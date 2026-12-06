@@ -11,7 +11,7 @@ import numpy as np
 
 CORRUPTIONS = ("packet_loss", "noise", "channel_dropout")
 
-#: Default severity grid used by ``scripts/12_robustness.py``.
+
 APPLY_LEVELS = {
     "packet_loss": [0.0, 0.05, 0.10, 0.20, 0.30, 0.40],
     "noise": [0.0, 0.05, 0.10, 0.20, 0.40, 0.80],

@@ -12,9 +12,6 @@ from torch.utils.data import Dataset
 from .annotations import load_meta
 
 
-# ---------------------------------------------------------------------------
-# Splits
-# ---------------------------------------------------------------------------
 def _safe_stratified_split(indices, strat, test_size, seed):
     """``train_test_split`` with a graceful fallback for tiny classes."""
     try:
@@ -115,9 +112,6 @@ def split_indices(
     }
 
 
-# ---------------------------------------------------------------------------
-# Normalisation statistics (computed on the training split only)
-# ---------------------------------------------------------------------------
 def channel_stats(path: str | Path, indices: np.ndarray, chunk: int = 128):
     """Return per-channel ``mean`` and ``std`` over ``indices``.
 
@@ -143,9 +137,6 @@ def channel_stats(path: str | Path, indices: np.ndarray, chunk: int = 128):
     return mean.astype(np.float32), std.astype(np.float32)
 
 
-# ---------------------------------------------------------------------------
-# Dataset
-# ---------------------------------------------------------------------------
 class CSIDataset(Dataset):
     """Memory-mapped CSI windows with per-channel standardisation."""
 
@@ -186,14 +177,14 @@ class CSIDataset(Dataset):
         np.clip(x, -10.0, 10.0, out=x)
 
         if self.augment:
-            # Random circular time shift (+/- 10 % of the window).
+
             max_shift = max(1, int(0.1 * x.shape[0]))
             shift = int(self.rng.integers(-max_shift, max_shift + 1))
             if shift:
                 x = np.roll(x, shift, axis=0)
-            # Additive sensor noise.
+
             x = x + self.rng.normal(0.0, 0.03, size=x.shape).astype(np.float32)
-            # Channel dropout (simulates unstable subcarriers / antennas).
+
             if self.rng.random() < 0.3:
                 n_ch = x.shape[1]
                 width = max(4, n_ch // 10)

@@ -49,7 +49,7 @@ class CNN2D(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x: (B, T, C) -> (B, 1, T, C)
+
         h = x.unsqueeze(1)
         h = self.features(h)
         return self.head(h)

@@ -17,15 +17,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
 
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -33,8 +33,8 @@ from wimans_har.rigor.common import (  # noqa: E402
     make_dataset,
     model_from_ckpt,
 )
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
-from wimans_har.utils import configure_threads  # noqa: E402
+from wimans_har.rigor.report import md_table, write_md
+from wimans_har.utils import configure_threads
 
 ORDER = [
     "nothing",
@@ -80,7 +80,7 @@ def main():
     splits = load_splits(run_dir)
     test_idx = np.asarray(splits["test"], dtype=np.int64)
 
-    # one test clip per class, in the requested order
+
     chosen = []
     for name in ORDER:
         cls = class_names.index(name)
@@ -93,7 +93,7 @@ def main():
         x, _ = ds[k]
         pieces.append(x.numpy())
         true_segments.append(labels[chosen[k]])
-    stream = np.concatenate(pieces, axis=0)  # (N, C)
+    stream = np.concatenate(pieces, axis=0)
     win = pieces[0].shape[0]
     T = stream.shape[0]
     starts = list(range(0, T - win + 1, args.hop))
@@ -145,7 +145,7 @@ def main():
     lines.append(md_table(df.head(20).set_index("time_s")))
     write_md(out / "STREAMING.md", lines)
 
-    # --- plot -------------------------------------------------------------
+
     cls_to_i = {c: i for i, c in enumerate(class_names)}
     y_true = [cls_to_i[c] for c in df["true"]]
     y_pred = [cls_to_i[c] for c in df["pred"]]

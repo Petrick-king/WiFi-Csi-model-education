@@ -34,9 +34,6 @@ import pywt
 from scipy import signal
 
 
-# ---------------------------------------------------------------------------
-# Phase sanitization
-# ---------------------------------------------------------------------------
 def sanitize_phase(
     h: np.ndarray,
     rel_threshold: float = 0.2,
@@ -81,8 +78,8 @@ def sanitize_phase(
     h = np.asarray(h)
     amp = np.abs(h).astype(np.float64)
 
-    # --- phase from bounded adjacent differences --------------------------
-    d = np.angle(h[..., 1:] * np.conj(h[..., :-1]))  # (..., n_sc - 1)
+
+    d = np.angle(h[..., 1:] * np.conj(h[..., :-1]))
     valid_sc = amp >= rel_threshold * np.maximum(
         np.median(amp, axis=-1, keepdims=True), 1e-6
     )
@@ -101,13 +98,13 @@ def sanitize_phase(
     d_prev = np.take_along_axis(d, prev_c.astype(np.int64), axis=-1)
     d_next = np.take_along_axis(d, nxt_c.astype(np.int64), axis=-1)
     d_filled = np.where(valid_d, d, d_prev + (d_next - d_prev) * frac)
-    # If a whole link has no valid increments, fall back to the raw ones.
+
     d_filled = np.where(np.isfinite(d_filled), d_filled, d)
 
     phi0 = np.angle(h[..., :1])
     p = np.concatenate([phi0, phi0 + np.cumsum(d_filled, axis=-1)], axis=-1)
 
-    # --- weighted linear trend removal -------------------------------------
+
     n_sc = p.shape[-1]
     s = np.arange(n_sc, dtype=np.float64).reshape((1,) * (p.ndim - 1) + (n_sc,))
 
@@ -128,9 +125,6 @@ def sanitize_phase(
     return residual.astype(np.float32)
 
 
-# ---------------------------------------------------------------------------
-# Frequency-domain filters
-# ---------------------------------------------------------------------------
 def butter_bandpass(
     x: np.ndarray,
     fs: float,
@@ -151,8 +145,8 @@ def butter_bandpass(
         return x.astype(np.float32, copy=True)
 
     sos = signal.butter(order, [low, high], btype="bandpass", fs=fs, output="sos")
-    # ``sosfiltfilt`` needs a pad long enough for the high-pass time constant;
-    # the scipy default is too short for a 0.5 Hz cut-off.
+
+
     padlen = int(max(3 * (2 * len(sos) + 1), 0.5 * fs / low))
     padlen = min(padlen, x.shape[axis] - 1)
     y = signal.sosfiltfilt(sos, x, axis=axis, padlen=padlen, padtype="odd")
@@ -190,7 +184,7 @@ def wavelet_denoise(
     if n_samples < 2 ** (level + 1):
         level = max(1, int(np.floor(np.log2(n_samples))) - 2)
 
-    # pywt operates along the last axis -> work on (channels, time).
+
     xt = np.ascontiguousarray(x.T)
     coeffs = pywt.wavedec(xt, wavelet, level=level, axis=-1)
 
@@ -212,9 +206,6 @@ def wavelet_denoise(
     return np.ascontiguousarray(y.T).astype(np.float32)
 
 
-# ---------------------------------------------------------------------------
-# Timestamp-aware resampling
-# ---------------------------------------------------------------------------
 def resample_uniform(
     x: np.ndarray,
     timestamps: np.ndarray,
@@ -248,7 +239,7 @@ def resample_uniform(
         ``(round(duration * target_fs), n_channels)`` float32 signal.
     """
     t = np.asarray(timestamps, dtype=np.float64)
-    # Keep strictly increasing timestamps.
+
     keep = np.concatenate(([True], np.diff(t) > 0))
     t = t[keep]
     x = x[keep]
@@ -264,9 +255,7 @@ def resample_uniform(
     if abs(target_fs - native_fs) < 1e-9:
         return out_native
 
-    # Anti-aliased polyphase decimation, 1000 -> 50 Hz == 1/20.
-    # ``padtype="reflect"`` avoids the zero-padding startup transient that
-    # otherwise ruins the first ~20 output samples.
+
     gcd = np.gcd(int(round(native_fs)), int(round(target_fs)))
     up = int(round(target_fs)) // gcd
     down = int(round(native_fs)) // gcd
@@ -286,9 +275,6 @@ def fix_length(x: np.ndarray, length: int) -> np.ndarray:
     return np.pad(x, ((0, pad), (0, 0)), mode="reflect")
 
 
-# ---------------------------------------------------------------------------
-# Full per-sample preprocessing
-# ---------------------------------------------------------------------------
 def preprocess_sample(
     h: np.ndarray,
     timestamps: np.ndarray,
@@ -319,8 +305,7 @@ def preprocess_sample(
     length = int(round(fs * duration))
     gcd = np.gcd(int(round(native_fs)), int(round(fs)))
 
-    # Guard interval: drop the first 100 ms, where the AGC of the Intel-5300
-    # has not settled yet and the very first packets are strong outliers.
+
     guard = float(cfg.get("guard_s", 0.1))
     keep = t_packets >= guard
     if keep.sum() > 100:
@@ -346,19 +331,15 @@ def preprocess_sample(
     amp = np.abs(h).astype(np.float32)
     n_pkt, n_rx, n_tx, n_sc = amp.shape
     amp_native = to_native(amp.reshape(n_pkt, n_rx * n_tx * n_sc))
-    amp_ds = decimate(amp_native)  # (n_target, C)
+    amp_ds = decimate(amp_native)
 
     def zero_mean(sig: np.ndarray) -> np.ndarray:
         return sig - sig.mean(axis=0, keepdims=True)
 
-    # Baseline: only (anti-aliased) resampling.  The static amplitude level is
-    # kept on purpose: body blocking changes it and it is informative for
-    # posture classes (sit_down / lie_down / stand_up).
+
     out = {"amp_raw": fix_length(amp_ds, length)}
 
-    # --- Butterworth band-pass at the target rate --------------------------
-    # This variant deliberately drops the static component and keeps only the
-    # 0.5-20 Hz motion band.
+
     amp_butter = butter_bandpass(
         amp_ds,
         fs,
@@ -368,7 +349,7 @@ def preprocess_sample(
     )
     out["amp_butter"] = fix_length(amp_butter, length)
 
-    # --- Wavelet denoising at the target rate (DC preserved) ----------------
+
     out["amp_wavelet"] = fix_length(
         wavelet_denoise(
             amp_ds,
@@ -378,7 +359,7 @@ def preprocess_sample(
         length,
     )
 
-    # --- Phase ------------------------------------------------------------
+
     if cfg.get("use_phase", False):
         phase = sanitize_phase(h)
         phase_native = to_native(phase.reshape(n_pkt, -1))

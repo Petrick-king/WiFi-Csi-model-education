@@ -17,17 +17,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-from scipy.optimize import minimize_scalar  # noqa: E402
-from sklearn.metrics import confusion_matrix, f1_score  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.optimize import minimize_scalar
+from sklearn.metrics import confusion_matrix, f1_score
 
-from wimans_har.metrics import compute_metrics  # noqa: E402
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.metrics import compute_metrics
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -37,8 +37,8 @@ from wimans_har.rigor.common import (  # noqa: E402
     predict_logits,
     softmax,
 )
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
-from wimans_har.utils import configure_threads  # noqa: E402
+from wimans_har.rigor.report import md_table, write_md
+from wimans_har.utils import configure_threads
 
 DYNAMIC = ["walk", "jump", "rotation", "wave", "pick_up"]
 STATIC = ["nothing", "sit_down", "stand_up", "lie_down"]
@@ -143,7 +143,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     test_idx = np.asarray(splits["test"], dtype=np.int64)
 
-    # --- per class --------------------------------------------------------
+
     cm = confusion_matrix(test_y, test_pred, labels=list(range(len(class_names))))
     support = cm.sum(axis=1)
     per_class = pd.DataFrame(
@@ -158,7 +158,7 @@ def main():
         }
     )
 
-    # --- top confusions ---------------------------------------------------
+
     conf_rows = []
     for i, name in enumerate(class_names):
         for j, pred_name in enumerate(class_names):
@@ -173,7 +173,7 @@ def main():
         .reset_index(drop=True)
     )
 
-    # --- dynamic vs static ------------------------------------------------
+
     def group_f1(group: list[str]) -> float:
         idx = [i for i, c in enumerate(class_names) if c in group]
         mask = np.isin(test_y, idx)
@@ -184,7 +184,7 @@ def main():
 
     dyn_f1, stat_f1 = group_f1(DYNAMIC), group_f1(STATIC)
 
-    # --- environment / band ----------------------------------------------
+
     env = np.asarray(meta["environment"])[test_idx]
     band = np.asarray(meta["band"])[test_idx]
     group_rows = []
@@ -208,14 +208,14 @@ def main():
             )
     group_df = pd.DataFrame(group_rows)
 
-    # --- calibration / reject --------------------------------------------
+
     probs = softmax(test_logits)
     ece_before, bins = ece(probs, test_y)
     temperature = fit_temperature(val_logits, val_y)
     ece_after, bins_after = ece(softmax(test_logits / temperature), test_y)
     cov = coverage_curve(probs, test_y)
 
-    # --- report -----------------------------------------------------------
+
     lines = ["# Анализ ошибок лучшей модели", ""]
     lines.append(f"Запуск: **`{result['run']}`**")
     lines.append("")
@@ -261,7 +261,7 @@ def main():
     lines.append("")
     write_md(results_dir / "ERROR_ANALYSIS.md", lines)
 
-    # --- figures ----------------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(7.4, 3.8))
     ax.bar(per_class["класс"], per_class["F1"])
     ax.set_ylim(0, 1)

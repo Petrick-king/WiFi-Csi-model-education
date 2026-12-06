@@ -16,16 +16,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
-from sklearn.metrics import accuracy_score, f1_score, hamming_loss  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
+from sklearn.metrics import accuracy_score, f1_score, hamming_loss
 
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -34,8 +34,8 @@ from wimans_har.rigor.common import (  # noqa: E402
     model_from_ckpt,
     predict_logits,
 )
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
-from wimans_har.utils import configure_threads  # noqa: E402
+from wimans_har.rigor.report import md_table, write_md
+from wimans_har.utils import configure_threads
 
 
 def parse_args():
@@ -132,7 +132,7 @@ def main():
     )
     write_md(out / "MULTIUSER.md", lines)
 
-    # --- plot -------------------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(7.2, 4.2))
     for model_name, g in df.groupby("model"):
         g = g.sort_values("num_users")

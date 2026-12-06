@@ -15,16 +15,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
 
-from wimans_har.metrics import compute_metrics  # noqa: E402
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.metrics import compute_metrics
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -33,8 +33,8 @@ from wimans_har.rigor.common import (  # noqa: E402
     model_from_ckpt,
     predict_logits,
 )
-from wimans_har.rigor.corruptions import APPLY_LEVELS, apply_corruption  # noqa: E402
-from wimans_har.utils import configure_threads  # noqa: E402
+from wimans_har.rigor.corruptions import APPLY_LEVELS, apply_corruption
+from wimans_har.utils import configure_threads
 
 DEFAULT_RUNS = [
     "amp_raw__cnn2d__within_clip__s39",
@@ -139,7 +139,7 @@ def main():
     df = pd.DataFrame(rows)
     df.to_csv(out / "robustness.csv", index=False)
 
-    # --- summary table ----------------------------------------------------
+
     lines = ["# Робастность к искажениям канала", ""]
     lines.append(
         "Обученные модели не переобучались: тестовые окна портятся на этапе "
@@ -170,7 +170,7 @@ def main():
         lines.append("")
     (out / "ROBUSTNESS.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # --- figures ----------------------------------------------------------
+
     colors = {
         "amp_raw": "#7f7f7f",
         "amp_butter": "#1f77b4",

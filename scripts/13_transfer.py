@@ -20,19 +20,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
-from torch import nn  # noqa: E402
-from torch.utils.data import DataLoader  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
+from torch import nn
+from torch.utils.data import DataLoader
 
-from wimans_har.dataset import channel_stats  # noqa: E402
-from wimans_har.metrics import compute_metrics  # noqa: E402
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.dataset import channel_stats
+from wimans_har.metrics import compute_metrics
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -41,12 +41,12 @@ from wimans_har.rigor.common import (  # noqa: E402
     model_from_ckpt,
     predict_logits,
 )
-from wimans_har.rigor.transfer import (  # noqa: E402
+from wimans_har.rigor.transfer import (
     stratified_subset,
     target_split,
 )
-from wimans_har.rigor.common import load_splits  # noqa: E402
-from wimans_har.utils import configure_threads, set_seed  # noqa: E402
+from wimans_har.rigor.common import load_splits
+from wimans_har.utils import configure_threads, set_seed
 
 
 def parse_args():
@@ -143,7 +143,7 @@ def main():
         f"pool={len(pool)} val={len(val_idx)} test={len(test_idx)}"
     )
 
-    # Unsupervised test-time normalisation statistics.
+
     info = meta["variants"][variant]
     mean_target, std_target = channel_stats(
         Path(args.cache) / info["file"], pool
@@ -162,7 +162,7 @@ def main():
         test_ds_target_norm, batch_size=256, shuffle=False
     )
 
-    # --- baselines --------------------------------------------------------
+
     base_model = model_from_ckpt(ckpt)
     base_train = evaluate(
         base_model, test_loader_train_norm, len(class_names), class_names
@@ -202,7 +202,7 @@ def main():
     )
     test_loader = DataLoader(test_ds, batch_size=256, shuffle=False)
 
-    # --- fine-tuning curve ------------------------------------------------
+
     for frac in args.fractions:
         for seed in args.seeds:
             set_seed(seed)
@@ -240,7 +240,7 @@ def main():
     df = pd.DataFrame(rows)
     df.to_csv(out / "transfer.csv", index=False)
 
-    # --- report -----------------------------------------------------------
+
     ft = df[df["method"] == "fine-tune"]
     curve = (
         ft.groupby("fraction")["macro_f1"]
@@ -282,7 +282,7 @@ def main():
     )
     (out / "TRANSFER.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # --- figure -----------------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(7.6, 4.4))
     ax.errorbar(
         curve["fraction"] * 100,

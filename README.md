@@ -32,13 +32,9 @@
 | Файл | О чём |
 |---|---|
 | `README.md` | запуск, структура, результаты |
-| `docs/ОГРАНИЧЕНИЯ_И_УГРОЗЫ.md` | construct/internal/external validity, честные границы выводов |
-| `docs/GPU.md` | CUDA/DirectML, как включить GPU и что он ускоряет |
 | `results/COMPARISON.md` | сопоставление с опубликованным бенчмарком и протоколами |
 | `results/ERROR_ANALYSIS.md` | per-class F1, путаницы, калибровка, coverage |
 | `results_robustness/ROBUSTNESS.md` | устойчивость к потерям пакетов, шуму и отказам каналов |
-| `docs/ПЛАН_1X_ОТЧЁТ.md` | много seed'ов, робастность, transfer, сравнение с paper |
-| `docs/ПЛАН_2X_ОТЧЁТ.md` | multi-user, open-set, ONNX/INT8, дистилляция, streaming |
 | `results_seeds/STATS.md` | mean ± std и парные ΔF1 |
 | `results_fixed_*/STATS.md` | fixed-split baseline (clip и within) |
 | `results_fixed_*/ENSEMBLE.md` | ансамбль baseline на том же split |
@@ -49,12 +45,6 @@
 | `results_streaming/STREAMING.md` | скользящее окно |
 | `results_band/BAND.md` | band-aware модели + TTA/ensemble |
 | `results_band_within/BAND.md` | то же на строгом session-split |
-| `docs/УЛУЧШЕНИЕ_ТОЧНОСТИ.md` | почему band-aware, протокол и цифры |
-
-Личные учебные материалы (`ДЛЯ ЧЕГО ЭТО ВСЁ.md`, `docs/КАК_РАБОТАЕТ_WIFI_CSI.md`,
-`docs/НАУЧНАЯ_НОВИЗНА.md`, `docs/ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md`,
-`results/ВЫВОДЫ.md`) остаются локально и **не входят в репозиторий** — они
-перечислены в `.gitignore`.
 
 ---
 
@@ -92,7 +82,6 @@ multi-label на 9 активностей), но основные экспери
 
 ```powershell
 python -m pip install -r requirements.txt
-# тесты и 2.x-эксперименты:
 python -m pip install -r requirements-dev.txt -r requirements-extra.txt
 ```
 
@@ -113,8 +102,7 @@ python -m pytest
 
 **GPU.** Обучение может идти на CUDA или DirectML:
 `.\run_all.ps1 -Full -Device auto`. Latency всё равно измеряется на CPU,
-потому что целевое устройство — edge CPU/NPU. Подробности и ограничения —
-`docs/GPU.md`.
+потому что целевое устройство — edge CPU/NPU.
 
 ---
 
@@ -126,7 +114,7 @@ python -m pytest
 python scripts/01_build_cache.py --out cache/main --fs 50 --workers 10
 ```
 
-Скрипт один раз читает сырые `.mat` и создаёт 4 варианта предобработки:
+Скрипт один раз читает сырые `.mat` и создаёт 5 вариантов предобработки:
 
 | Вариант | Каналов | Описание |
 |---|---|---|
@@ -141,15 +129,12 @@ python scripts/01_build_cache.py --out cache/main --fs 50 --workers 10
 ### Шаг 2. Обучение
 
 ```powershell
-# полная матрица 5 вариантов предобработки x 4 архитектуры
 python scripts/02_train.py --cache cache/main `
     --variants amp_raw amp_butter amp_wavelet amp_phase phase_only `
     --models cnn1d cnn2d cnn_lstm tcn --epochs 30
 
-# один запуск
 python scripts/02_train.py --cache cache/main --variant amp_phase --model tcn
 
-# проверка обобщения на новую комнату
 python scripts/02_train.py --cache cache/main --variant amp_phase --model tcn `
     --split cross_env --test-env meeting_room
 ```
@@ -189,9 +174,8 @@ python scripts/05_preprocess_demo.py --label act_1_2 --channel 40
 python scripts/07_md_to_docx.py
 ```
 
-Конвертирует локальные `.md`-материалы (в том числе `ДЛЯ ЧЕГО ЭТО ВСЁ.md`,
-`docs/КАК_РАБОТАЕТ_WIFI_CSI.md`, `docs/НАУЧНАЯ_НОВИЗНА.md`,
-`results/ВЫВОДЫ.md`) в `.docx` с заголовками, списками и таблицами.
+Конвертирует сгенерированные `.md`-отчёты (`results/COMPARISON.md`,
+`results/ERROR_ANALYSIS.md`) в `.docx` с заголовками, списками и таблицами.
 Сгенерированные `.docx` не коммитятся (см. `.gitignore`).
 
 ---
@@ -304,15 +288,9 @@ WiFi csi WIMANS/
 ├── results_seeds/               # multi-seed прогоны и STATS.md
 ├── results_robustness/          # кривые устойчивости
 ├── results_transfer/            # адаптация к новой комнате
-├── docs/ОГРАНИЧЕНИЯ_И_УГРОЗЫ.md # границы выводов (валидность)
 ├── run_all.ps1
 └── requirements.txt
 ```
-
-Личные учебные материалы (`docs/КАК_РАБОТАЕТ_WIFI_CSI.md`,
-`docs/НАУЧНАЯ_НОВИЗНА.md`, `docs/ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md`,
-`ДЛЯ ЧЕГО ЭТО ВСЁ.md`, `results/ВЫВОДЫ.md`) лежат локально и в репозиторий
-не входят.
 
 ---
 

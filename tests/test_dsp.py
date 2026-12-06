@@ -25,19 +25,19 @@ def test_sanitize_phase_removes_linear_trend():
     rng = np.random.default_rng(0)
     n_pkt, n_sc = 12, 30
     s = np.arange(n_sc)
-    phase = 0.25 * s + 0.7  # CFO + STO-like ramp
+    phase = 0.25 * s + 0.7
     h = np.exp(1j * (phase[None, None, None, :] + rng.normal(0, 0.01, (n_pkt, 3, 3, n_sc))))
     residual = sanitize_phase(h.astype(np.complex64))
     assert residual.shape == h.shape
     assert np.isfinite(residual).all()
-    # the linear component must be gone; residual is only the tiny noise
+
     assert np.abs(residual).max() < 0.1
 
 
 def test_sanitize_phase_survives_deep_fade():
     rng = np.random.default_rng(1)
     h = np.ones((6, 3, 3, 30), dtype=np.complex64)
-    h[:, :, :, 7] = 1e-4 * np.exp(1j * rng.normal(size=(6, 3, 3)))  # faded subcarrier
+    h[:, :, :, 7] = 1e-4 * np.exp(1j * rng.normal(size=(6, 3, 3)))
     residual = sanitize_phase(h)
     assert np.isfinite(residual).all()
     assert residual.shape == h.shape
@@ -82,5 +82,5 @@ def test_fix_length_crop_and_pad():
     assert fix_length(x, 10).shape == (10, 1)
     assert fix_length(x, 30).shape == (30, 1)
     assert fix_length(x, 20).shape == (20, 1)
-    # reflect padding must not introduce NaN
+
     assert np.isfinite(fix_length(x, 30)).all()

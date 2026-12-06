@@ -23,8 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from wimans_har.engine import run_training  # noqa: E402
-from wimans_har.paths import CACHE_DIR, MODELS, VARIANTS  # noqa: E402
+from wimans_har.engine import run_training
+from wimans_har.paths import CACHE_DIR, MODELS, VARIANTS
 
 
 def parse_args():

@@ -56,8 +56,8 @@ class CNNLSTM(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         h = self.norm(x.transpose(1, 2))
-        h = self.features(h)  # (B, C', L)
+        h = self.features(h)
         pooled = torch.cat([h.mean(dim=-1), h.amax(dim=-1)], dim=1)
         seq, _ = self.lstm(h.transpose(1, 2))
-        last = seq[:, -1]  # forward final + backward final state
+        last = seq[:, -1]
         return self.head(torch.cat([pooled, last], dim=1))

@@ -14,8 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from wimans_har.cache import build_cache, cache_summary  # noqa: E402
-from wimans_har.paths import CACHE_DIR, DEFAULT_VARIANTS  # noqa: E402
+from wimans_har.cache import build_cache, cache_summary
+from wimans_har.paths import CACHE_DIR, DEFAULT_VARIANTS
 
 
 def parse_args():

@@ -47,7 +47,7 @@ class CNN1D(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x: (B, T, C) -> (B, C, T)
+
         h = self.norm(x.transpose(1, 2))
         h = self.features(h)
         h = torch.cat([h.mean(dim=-1), h.amax(dim=-1)], dim=1)

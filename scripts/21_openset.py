@@ -18,22 +18,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
-from sklearn.metrics import f1_score, roc_auc_score, roc_curve  # noqa: E402
-from torch import nn  # noqa: E402
-from torch.utils.data import DataLoader  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
+from sklearn.metrics import f1_score, roc_auc_score, roc_curve
+from torch import nn
+from torch.utils.data import DataLoader
 
-from wimans_har.annotations import load_meta  # noqa: E402
-from wimans_har.dataset import CSIDataset, channel_stats, split_indices  # noqa: E402
-from wimans_har.models.registry import build_model  # noqa: E402
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
-from wimans_har.utils import configure_threads, set_seed  # noqa: E402
+from wimans_har.annotations import load_meta
+from wimans_har.dataset import CSIDataset, channel_stats, split_indices
+from wimans_har.models.registry import build_model
+from wimans_har.rigor.report import md_table, write_md
+from wimans_har.utils import configure_threads, set_seed
 
 
 def parse_args():
@@ -223,7 +223,7 @@ def main():
             y_bin = np.concatenate([np.zeros(len(ks)), np.ones(len(us))])
             auroc = roc_auc_score(y_bin, y_score)
             fpr, tpr, thr = roc_curve(y_bin, y_score)
-            # TPR at FPR <= 5 %
+
             idx = np.searchsorted(fpr, 0.05, side="right") - 1
             idx = max(idx, 0)
             tpr5 = float(tpr[idx])

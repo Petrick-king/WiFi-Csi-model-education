@@ -28,7 +28,7 @@ def _measure_latency(
         for _ in range(iters):
             t0 = time.perf_counter()
             model(x)
-            times.append((time.perf_counter() - t0) * 1000.0)  # ms
+            times.append((time.perf_counter() - t0) * 1000.0)
 
     times = np.asarray(times)
     return {
@@ -71,7 +71,7 @@ def benchmark_model(
         "parameters": count_parameters(model),
         "model_size_mb": round(
             count_parameters(model) * 4 / 2**20, 3
-        ),  # float32 weights
+        ),
     }
 
     for bs in batch_sizes:

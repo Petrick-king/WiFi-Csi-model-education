@@ -1,12 +1,6 @@
 __pycache__/
 *.pyc
 *.docx
-# Personal study documents (kept locally, not part of the repository)
-/ДЛЯ ЧЕГО ЭТО ВСЁ.md
-/docs/ИНТЕРПРЕТАЦИЯ_РЕЗУЛЬТАТОВ.md
-/docs/КАК_РАБОТАЕТ_WIFI_CSI.md
-/docs/НАУЧНАЯ_НОВИЗНА.md
-/results/ВЫВОДЫ.md
 cache/
 WiMANS/
 results/**/*.pt

@@ -19,9 +19,6 @@ from ..dataset import CSIDataset
 from ..models.registry import build_model
 
 
-# ---------------------------------------------------------------------------
-# Reading a trained run
-# ---------------------------------------------------------------------------
 def load_run(run_dir: str | Path) -> tuple[dict, dict]:
     """Return ``(result.json, model.pt)`` for a finished run."""
     run_dir = Path(run_dir)
@@ -59,9 +56,6 @@ def load_meta_for_run(cache_dir: str | Path) -> dict:
     return load_meta(Path(cache_dir) / "meta.json")
 
 
-# ---------------------------------------------------------------------------
-# Datasets / inference
-# ---------------------------------------------------------------------------
 def make_dataset(
     cache_dir: str | Path,
     variant: str,

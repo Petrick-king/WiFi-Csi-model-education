@@ -17,12 +17,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import numpy as np  # noqa: E402
-import onnx  # noqa: E402
-import onnxruntime as ort  # noqa: E402
-import pandas as pd  # noqa: E402
-import torch  # noqa: E402
-from onnxruntime.quantization import (  # noqa: E402
+import numpy as np
+import onnx
+import onnxruntime as ort
+import pandas as pd
+import torch
+from onnxruntime.quantization import (
     CalibrationDataReader,
     CalibrationMethod,
     QuantFormat,
@@ -30,9 +30,9 @@ from onnxruntime.quantization import (  # noqa: E402
     quantize_dynamic,
     quantize_static,
 )
-from sklearn.metrics import f1_score  # noqa: E402
+from sklearn.metrics import f1_score
 
-from wimans_har.rigor.common import (  # noqa: E402
+from wimans_har.rigor.common import (
     load_meta_for_run,
     load_norm,
     load_run,
@@ -40,10 +40,9 @@ from wimans_har.rigor.common import (  # noqa: E402
     make_dataset,
     model_from_ckpt,
 )
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
+from wimans_har.rigor.report import md_table, write_md
 
-# torch.onnx's dynamo exporter prints emoji status messages; the default
-# Windows console code page (cp1251) cannot encode them and aborts the export.
+
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(errors="replace")
@@ -137,7 +136,7 @@ def main():
     )
     onnx.checker.check_model(str(fp32_path))
 
-    # --- calibration / test data -----------------------------------------
+
     val_ds = make_dataset(args.cache, result["variant"], splits["val"], meta, mean, std)
     test_ds = make_dataset(args.cache, result["variant"], splits["test"], meta, mean, std)
     calib = []
@@ -145,7 +144,7 @@ def main():
         x, _ = val_ds[i]
         calib.append(x.numpy()[None, ...])
 
-    # --- quantization ------------------------------------------------------
+
     quant_method = "static QDQ"
     try:
         quantize_static(
@@ -158,7 +157,7 @@ def main():
             activation_type=QuantType.QUInt8,
             calibrate_method=CalibrationMethod.MinMax,
         )
-    except Exception as exc:  # pragma: no cover - fallback
+    except Exception as exc:
         print(f"[onnx] static quantization failed ({exc}); using dynamic")
         quant_method = "dynamic"
         quantize_dynamic(str(fp32_path), str(int8_path), weight_type=QuantType.QUInt8)

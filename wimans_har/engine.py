@@ -234,7 +234,7 @@ def run_training(
 
     bench_result = None
     if bench:
-        # Benchmark the deployable CPU model, even if training used a GPU.
+
         if device.type != "cpu":
             model.cpu()
         bench_result = benchmark_model(
@@ -299,7 +299,7 @@ def run_training(
         "bench": bench_result,
     }
 
-    # --- persist artefacts -------------------------------------------------
+
     save_json(history, run_dir / "history.json")
     save_json(result, run_dir / "result.json")
     torch.save(

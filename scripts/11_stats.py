@@ -14,15 +14,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-from wimans_har.rigor.common import load_run, summarize_run  # noqa: E402
-from wimans_har.rigor.stats import bootstrap_ci, paired_difference  # noqa: E402
+from wimans_har.rigor.common import load_run, summarize_run
+from wimans_har.rigor.stats import bootstrap_ci, paired_difference
 
 
 def parse_args():
@@ -87,7 +87,7 @@ def main():
         return
     df.to_csv(out / "stats.csv", index=False)
 
-    # --- mean ± std over seeds --------------------------------------------
+
     agg = (
         df.groupby(["variant", "model"])
         .agg(
@@ -108,7 +108,7 @@ def main():
     agg["acc_std"] = agg["acc_std"].fillna(0.0)
     agg.to_csv(out / "stats_agg.csv", index=False)
 
-    # --- paired deltas ----------------------------------------------------
+
     def values(variant: str, model: str) -> dict[int, float]:
         sub = df[(df["variant"] == variant) & (df["model"] == model)]
         return dict(zip(sub["seed"].astype(int), sub["macro_f1"]))
@@ -147,7 +147,7 @@ def main():
                 )
     comp_df = pd.DataFrame(comparisons)
 
-    # --- text report ------------------------------------------------------
+
     lines = ["# Многосидовые результаты", ""]
     lines.append(
         f"Конфигураций: **{len(agg)}**, суммарно запусков: **{len(df)}**, "
@@ -227,7 +227,7 @@ def main():
     )
     (out / "STATS.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # --- figures ----------------------------------------------------------
+
     order = (
         agg.assign(key=agg["variant"] + " / " + agg["model"])
         .sort_values("f1_mean", ascending=False)["key"]

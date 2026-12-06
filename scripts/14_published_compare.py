@@ -18,16 +18,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 
-from wimans_har.rigor.report import md_table, write_md  # noqa: E402
+from wimans_har.rigor.report import md_table, write_md
 
-# --- numbers from the WiMANS paper (Table 2 and Table 3), accuracy in % ----
+
 PAPER_WIFI_ACTIVITY = {
     "2.4 GHz": {
         "CNN-1D": [59.6, 58.5, 58.0],
@@ -213,7 +213,7 @@ def main():
     )
     write_md(ROOT / "results" / "COMPARISON.md", lines)
 
-    # --- context chart ----------------------------------------------------
+
     fig, ax = plt.subplots(figsize=(8.2, 4.2))
     ax.bar(
         ["our best\n(9-class macro-F1)"],

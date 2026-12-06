@@ -33,7 +33,7 @@ def test_stratified_subset_keeps_classes():
     idx = np.arange(len(labels))
     sub = stratified_subset(idx, labels, 0.34, seed=0)
     assert set(labels[sub].tolist()) == {0, 1, 2}
-    assert len(sub) == 3  # at least one per class
+    assert len(sub) == 3
 
 
 def test_bootstrap_ci_and_paired_difference():

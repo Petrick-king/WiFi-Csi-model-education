@@ -1,2 +1,1 @@
-# Development/test tooling
 pytest>=8

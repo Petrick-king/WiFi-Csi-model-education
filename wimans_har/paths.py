@@ -2,9 +2,7 @@
 
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# Project layout
-# ---------------------------------------------------------------------------
+
 ROOT = Path(__file__).resolve().parents[1]
 
 WIMANS_REPO = ROOT / "WiMANS"
@@ -17,11 +15,7 @@ CACHE_DIR = ROOT / "cache"
 RESULTS_DIR = ROOT / "results"
 FIGURES_DIR = RESULTS_DIR / "figures"
 
-# ---------------------------------------------------------------------------
-# Task definition
-# ---------------------------------------------------------------------------
-# WiMANS annotates activities in the user_1_activity ... user_6_activity
-# columns.  For the single-user task we keep the 9 body activities.
+
 ACTIVITIES = [
     "jump",
     "lie_down",
@@ -35,11 +29,7 @@ ACTIVITIES = [
 ]
 ACTIVITY_TO_INDEX = {name: i for i, name in enumerate(ACTIVITIES)}
 
-# ---------------------------------------------------------------------------
-# Preprocessing variants (ablation matrix of the coursework)
-# ---------------------------------------------------------------------------
-# amp_filter : "none" | "butter" | "wavelet"
-# use_phase  : append phase-sanitized channels to the amplitude channels
+
 VARIANTS = {
     "amp_raw": {
         "amp_filter": "none",
@@ -76,9 +66,7 @@ VARIANTS = {
 
 DEFAULT_VARIANTS = ["amp_raw", "amp_butter", "amp_wavelet", "amp_phase"]
 
-# ---------------------------------------------------------------------------
-# Models under comparison
-# ---------------------------------------------------------------------------
+
 MODELS = ["cnn1d", "cnn2d", "cnn_lstm", "tcn"]
 MODEL_LABELS = {
     "cnn1d": "1D-CNN",
